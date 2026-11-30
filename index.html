@@ -11275,12 +11275,24 @@ async function openStartwerkKiezer() {
   await initDocumenten();
   renderSwbKiesLijst();
 }
+// Bij dezelfde werfnaam (bv. een afgeronde werf die binnen de archiveringstermijn nog
+// meetelt, en een nieuwe werf voor dezelfde klant) toont de kiezer alleen de meest recente
+// (hoogste startdatum) — anders ziet de ploegbaas twee keer dezelfde werf staan.
+function dedupliceerPerWerf(items) {
+  const perWerf = new Map();
+  for (const p of items) {
+    const key = (p.werfnaam || '').trim().toLowerCase() || `#${p.id}`;
+    const vorige = perWerf.get(key);
+    if (!vorige || (p.startdatum || '') > (vorige.startdatum || '')) perWerf.set(key, p);
+  }
+  return [...perWerf.values()];
+}
 function renderSwbKiesLijst() {
   const q = (document.getElementById('swb-kies-zoek').value || '').toLowerCase();
   const wrap = document.getElementById('swb-kies-lijst');
-  let items = (docState.projecten || []).filter(p =>
+  let items = dedupliceerPerWerf((docState.projecten || []).filter(p =>
     !q || (p.werfnaam || '').toLowerCase().includes(q) || (p.projectnummer || '').toLowerCase().includes(q)
-  );
+  ));
   if (!items.length) { wrap.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px 0">Geen werven gevonden.</div>'; return; }
   wrap.innerHTML = items.map(p => {
     const badge = docStatusBadge(p);
@@ -11668,9 +11680,9 @@ async function openWerfopleveringKiezer() {
 function renderWoKiesLijst() {
   const q = (document.getElementById('wo-kies-zoek').value || '').toLowerCase();
   const wrap = document.getElementById('wo-kies-lijst');
-  let items = (docState.projecten || []).filter(p =>
+  let items = dedupliceerPerWerf((docState.projecten || []).filter(p =>
     !q || (p.werfnaam || '').toLowerCase().includes(q) || (p.projectnummer || '').toLowerCase().includes(q)
-  );
+  ));
   if (!items.length) { wrap.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px 0">Geen werven gevonden.</div>'; return; }
   wrap.innerHTML = items.map(p => {
     const badge = docStatusBadge(p);
