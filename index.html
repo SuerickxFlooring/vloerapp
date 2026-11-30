@@ -5369,7 +5369,9 @@ async function laadMijnDashboard() {
         .map(p => p.werf.trim())
     )];
 
-    const regData           = today?.registraties || [];
+    // "Dagregistratie" telt als gedaan bij een uren-rij (altijd ingevuld) óf een registraties-rij
+    // (materiaalverbruik — blijft leeg op een dag zonder productverbruik, bv. enkel voorbereidend werk).
+    const regData           = [...(today?.uren || []), ...(today?.registraties || [])];
     const lmraData          = today?.lmra || [];
     const swbData           = today?.swb || [];
     const bevestigingenAlle = today?.bestelling_bevestigingen || [];
