@@ -1,6 +1,6 @@
 ﻿{
     "description":  "Van administratie tot uitvoering, alles in één kompas.",
-    "short_name":  "WerfKompas",
+    "short_name":  "WK Assistent",
     "background_color":  "#1B2B7A",
     "icons":  [
                   {
@@ -11,6 +11,18 @@
                   },
                   {
                       "purpose":  "any",
+                      "type":  "image/png",
+                      "sizes":  "512x512",
+                      "src":  "icon-512x512.png"
+                  },
+                  {
+                      "purpose":  "maskable",
+                      "type":  "image/png",
+                      "sizes":  "192x192",
+                      "src":  "icon-192x192.png"
+                  },
+                  {
+                      "purpose":  "maskable",
                       "type":  "image/png",
                       "sizes":  "512x512",
                       "src":  "icon-512x512.png"
