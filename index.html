@@ -8871,9 +8871,14 @@ function bestRenderLijst() {
   // Recente dagen (niet enkel vandaag) zodat de ploegbaas zijn bestellingen kan opvolgen.
   const grens = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
   const serverTs = new Set(bestServerCache.map(k => k.timestamp));
+  const mij = huidigeGebruiker();
+  const mijnNaam = mij ? (mij.weergave || mij.naam) : '';
   // Lokale lijst: enkel wat nog niet via de server-lijst (alle toestellen) binnenkomt —
-  // dat is normaliter enkel wat op dit toestel nog niet (volledig) verstuurd is.
-  const lokaal = bestLaad().filter(b => (b.datum || '') >= grens && !serverTs.has(b.timestamp));
+  // dat is normaliter enkel wat op dit toestel nog niet (volledig) verstuurd is. Een
+  // gedeeld toestel kan ook nog niet-verstuurde bestellingen van een ANDERE ploegbaas
+  // bevatten (bv. kantoor dat voor iemand anders bestelde) — die horen hier niet te
+  // verschijnen, dus ook filteren op de ingelogde naam, net als de server-lijst al doet.
+  const lokaal = bestLaad().filter(b => (b.datum || '') >= grens && !serverTs.has(b.timestamp) && (!mijnNaam || b.teamleader === mijnNaam));
   const lijst = [...bestServerCache.filter(k => (k.datum || '') >= grens), ...lokaal]
     .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
   document.getElementById('best-lijst-wrap').style.display = lijst.length ? 'block' : 'none';
