@@ -4642,7 +4642,7 @@ let wnAlleGegevens = []; // volledige lijst zoals getoond op het Weeknieuws-sche
 async function laadWeeknieuws() {
   const client = initSbCockpit();
   if (!client) return null;
-  const vandaag = new Date().toISOString().split('T')[0];
+  const vandaag = docVandaag();
   const { data } = await client.rpc('app_weekbriefing', { p: {} });
   wnGegevens = (data || []).filter(b => b.geldig_van <= vandaag && b.geldig_tot >= vandaag);
   return wnGegevens;
@@ -4655,7 +4655,7 @@ async function checkWeeknieuwsPopup() {
   const data = await laadWeeknieuws();
   if (!data || !data.length) return;
   const nieuwste = data[0];
-  const dagStr = new Date().toISOString().split('T')[0];
+  const dagStr = docVandaag();
   const sleutel = `wn_gezien_${nieuwste.id}_${dagStr}`;
   if (localStorage.getItem(sleutel)) return;
 
@@ -4695,7 +4695,7 @@ async function initWeeknieuws() {
     lijst.innerHTML = '<div style="color:#c0392b;text-align:center;padding:20px 0">Kon geen verbinding maken.</div>';
     return;
   }
-  const vandaag = new Date().toISOString().split('T')[0];
+  const vandaag = docVandaag();
   const { data, error } = await client.rpc('app_weekbriefing', { p: {} });
   if (error || !data || !data.length) {
     lijst.innerHTML = '<div style="color:#bbb;text-align:center;padding:30px 0">Nog geen briefingen beschikbaar.</div>';
@@ -5046,7 +5046,7 @@ function toggleLvManualProject() {
 }
 
 async function initLevering() {
-  document.getElementById('lv-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('lv-datum').value = docVandaag();
   document.getElementById('lv-opmerking').value = '';
   document.getElementById('lv-project-select').value = '';
   document.getElementById('lv-project').value = '';
@@ -5329,7 +5329,7 @@ function tekstOverlap(a, b) {
 async function mijnWervenVandaag(mij) {
   if (!mij) return [];
   if (!sb && !initSupabase()) return [];
-  const vandaag = new Date().toISOString().split('T')[0];
+  const vandaag = docVandaag();
   try {
     const { data } = await sb.rpc('app_lees_vandaag', { p: { datum: vandaag } });
     const mijnIds = (data?.teamleden || []).filter(t => naamOverlap(t.naam, mij.naam)).map(t => t.id);
@@ -5357,7 +5357,7 @@ async function laadMijnDashboard() {
     return;
   }
 
-  const vandaag = new Date().toISOString().split('T')[0];
+  const vandaag = docVandaag();
 
   try {
     // Eén gated RPC haalt alle assistent-DB data op (vervangt mijnWervenVandaag + 5 directe reads)
@@ -5594,7 +5594,7 @@ async function levBevestigDoorsturen() {
       product: productLabel || '',
       teamleader: mij ? (mij.weergave || mij.naam) : '',
       naam: mij ? (mij.weergave || mij.naam) : '',
-      datum: new Date().toISOString().split('T')[0],
+      datum: docVandaag(),
       foto_url: fotoUrl || null,
     }});
     if (error) throw error; // dubbele bevestiging wordt server-side genegeerd (unique_violation)
@@ -6728,7 +6728,12 @@ function regApplyState(s) {
   }
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
   setVal('r-project', s.project);
-  if (s.datum) setVal('r-datum', s.datum);
+  // Een hervat concept kan van een vorige dag dateren (niet afgewerkt, of nog open laten staan) —
+  // het datumveld moet dan naar vandaag springen, anders blijft de dagregistratie onopgemerkt op de
+  // oude werkdag staan zodra je ze alsnog verstuurt. Dit gold voorheen enkel bij het automatisch
+  // hervatten op schermopening (regEnterScherm), niet bij een ouder concept kiezen uit de lijst
+  // (regConceptHervatten) — nu op één plek voor beide paden.
+  setVal('r-datum', s.datum && s.datum === docVandaag() ? s.datum : docVandaag());
   setVal('r-teamleader', s.teamleader);
   setVal('r-uren', s.uren);
   setVal('r-man', s.man);
@@ -6770,15 +6775,7 @@ function regEnterScherm() {
   regBootHandled = true;
   const meestRecent = appData.regConcepten[0];
   if (meestRecent) {
-    regApplyState(meestRecent);
-    // Een hervat concept kan van een vorige dag dateren (niet afgewerkt, of gewoon nog open
-    // laten staan) — het datumveld moet dan alsnog naar vandaag springen. Anders blijft de
-    // dagregistratie onopgemerkt op de oude werkdag staan zodra je ze alsnog verstuurt.
-    const vandaag0 = new Date().toISOString().split('T')[0];
-    if (meestRecent.datum && meestRecent.datum !== vandaag0) {
-      const datumEl0 = document.getElementById('r-datum');
-      if (datumEl0) datumEl0.value = vandaag0;
-    }
+    regApplyState(meestRecent); // corrigeert zelf een verouderde datum naar vandaag
     const banner = document.getElementById('reg-concept-banner');
     const txt = document.getElementById('reg-concept-banner-txt');
     if (banner && txt) {
@@ -6805,7 +6802,7 @@ function regStartNieuw() {
   const btnManual0 = document.getElementById('btn-manual-project');
   if (btnManual0) { btnManual0.style.background = '#f7f7f7'; btnManual0.style.color = '#1a1a1a'; btnManual0.textContent = '✏️ Vrij'; }
   document.getElementById('r-project').value = '';
-  document.getElementById('r-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('r-datum').value = docVandaag();
   document.getElementById('r-uren').value = '';
   document.getElementById('r-man').value = '';
   const urenMelding0 = document.getElementById('r-uren-melding');
@@ -8167,7 +8164,7 @@ async function submitRegistratie() {
   const selProj = document.getElementById('r-project-select');
   const manProj = document.getElementById('r-project-manual');
   let project = (manProj && manProj.style.display !== 'none' ? manProj.value : selProj ? selProj.value : '') || 'Onbekend project';
-  const datum = document.getElementById('r-datum').value || new Date().toISOString().split('T')[0];
+  const datum = document.getElementById('r-datum').value || docVandaag();
   const teamleader = document.getElementById('r-teamleader').value;
   const ondervloer = document.getElementById('r-vloer') ? document.getElementById('r-vloer').value : '';
   const opmerking = document.getElementById('r-opmerking').value;
@@ -9643,7 +9640,7 @@ async function initRegiebon() {
   rbToonKeuze();
   document.getElementById('rb-wacht-uren').value = '';
   document.getElementById('rb-wacht-opmerking').value = '';
-  document.getElementById('rb-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('rb-datum').value = docVandaag();
   document.getElementById('rb-naam-manueel').value = '';
   const mij = huidigeGebruiker();
   rbVulNaamDropdown(mij ? mij.naam : (beheerIngelogd && beheerUser ? naamUitEmail(beheerUser.email) : ''));
@@ -10362,7 +10359,7 @@ function aaVehicleFieldsHtml(side) {
 }
 
 function initAanrijding() {
-  document.getElementById('aa-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('aa-datum').value = docVandaag();
   document.getElementById('aa-tijd').value = new Date().toTimeString().slice(0,5);
   document.getElementById('aa-vehicle-a').innerHTML = aaVehicleFieldsHtml('a');
   document.getElementById('aa-vehicle-b').innerHTML = aaVehicleFieldsHtml('b');
@@ -11246,7 +11243,7 @@ function openSwbInvullen(projectId, bijlage) {
   document.getElementById('swb-opdrachtgever').value = '';
   document.getElementById('swb-werf-ploeg').value = swbState.werfnaam;
   document.getElementById('swb-locatie').value = '';
-  document.getElementById('swb-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('swb-datum').value = docVandaag();
   document.getElementById('swb-uitgevoerd-door').value = '';
   swbStapNr = 0;
   renderSwbInhoud();
@@ -11908,7 +11905,7 @@ async function submitWo() {
     cockpit_project_id: woState.projectId,
     cockpit_bijlage_id: woState.bijlageId,
     project: woState.werfnaam,
-    datum: new Date().toISOString().split('T')[0],
+    datum: docVandaag(),
     uitgevoerd_door: ploegbaasNaam,
     teamleader: mij ? (mij.weergave || mij.naam) : ploegbaasNaam,
     werken_checklist: woState.werkenChecklist,
@@ -12029,7 +12026,7 @@ function initOnkostennota() {
   okStapNr = 0;
   const { naam, statuut } = okBepaalNaamEnStatuut();
   okVulNaamDropdown(naam);
-  document.getElementById('ok-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('ok-datum').value = docVandaag();
   document.getElementById('ok-silo').value = 'V&S';
   document.getElementById('ok-statuut').value = statuut;
   document.getElementById('ok-lijnen-lijst').innerHTML = '';
@@ -12123,7 +12120,7 @@ function okVoegLijnToe() {
   if (actieveAantal >= OK_MAX_LIJNEN) { alert('Maximum van ' + OK_MAX_LIJNEN + ' onkosten per nota — dien voor de rest een tweede onkostennota in.'); return; }
   const i = okLijnen.length;
   okLijnen.push({
-    datum: document.getElementById('ok-datum').value || new Date().toISOString().split('T')[0],
+    datum: document.getElementById('ok-datum').value || docVandaag(),
     omschrijving: '', categorie: OK_CATEGORIEEN[0],
     // Zelfde project als de vorige onkost vooraf invullen — meestal horen ze bij dezelfde werf.
     project: (okLijnen.filter(Boolean).slice(-1)[0] || {}).project || '',
@@ -12406,7 +12403,7 @@ let lmraAntwoorden = {};
 let lmraOpmerkingenPerVraag = {};
 
 async function initLmra() {
-  document.getElementById('lmra-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('lmra-datum').value = docVandaag();
   document.getElementById('lmra-tijdstip').value = new Date().toTimeString().slice(0,5);
   document.getElementById('lmra-opmerkingen').value = '';
   ['nood-eerstehulp','nooddouche','nood-brand','evacuatiepunt','contactpersoon'].forEach(id => {
@@ -13241,7 +13238,7 @@ async function handleBeheerCsv(event) {
 document.addEventListener('DOMContentLoaded', () => {
   // Al eerder gekozen wie je bent? Toon dan meteen Home i.p.v. het login-scherm.
   if (huidigeGebruiker()) { go('s-home'); } else { renderLoginLijst(); }
-  document.getElementById('r-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('r-datum').value = docVandaag();
   // Dagregistratie: elke wijziging aan een veld slaat automatisch (gedebouncet) een
   // concept op, zodat werk niet verloren gaat als de app even verlaten/herladen wordt.
   const regScherm = document.getElementById('s-registratie');
