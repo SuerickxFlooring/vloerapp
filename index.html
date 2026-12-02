@@ -3952,7 +3952,13 @@ function metToestelId(client) {
 function toegangGeweigerd() { return toegangStaat.toegang === 'geblokkeerd' || toegangStaat.toegang === 'wacht'; }
 
 function toegangTekst() {
-  if (toegangStaat.toegang === 'wacht') return { titel: 'Toestel wacht op goedkeuring', tekst: 'Dit toestel is nog niet goedgekeurd. Vraag goedkeuring aan een beheerder en tik daarna op "Opnieuw controleren".' };
+  if (toegangStaat.toegang === 'wacht') {
+    // Extra beveiliging: een nog niet goedgekeurd toestel moet zich eerst identificeren
+    // (naam kiezen) vóór kantoor het kan goedkeuren — anders blijft het voor kantoor een
+    // anoniem toestel ("Nog niet gekoppeld aan een naam") dat niemand kan toewijzen.
+    if (!huidigeGebruiker()) return { titel: 'Wie ben je?', tekst: 'Dit toestel is nog niet gekoppeld aan een naam. Kies hieronder wie je bent, zodat kantoor je toestel kan koppelen en goedkeuren.' };
+    return { titel: 'Toestel wacht op goedkeuring', tekst: 'Dit toestel is nog niet goedgekeurd. Vraag goedkeuring aan een beheerder en tik daarna op "Opnieuw controleren".' };
+  }
   const tot = toegangStaat.tot ? new Date(toegangStaat.tot) : null;
   const tekst = tot && !isNaN(tot) ? 'Je toegang is gepauzeerd tot ' + tot.toLocaleString('nl-BE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.' : 'Je toegang is gepauzeerd.';
   return { titel: 'Toegang gepauzeerd', tekst };
@@ -3992,25 +3998,46 @@ function toonToegangScherm() {
   }
   const t = toegangTekst();
   const veilig = toegangStaat.veiligheid_ok;
+  const moetIdentificeren = toegangStaat.toegang === 'wacht' && !huidigeGebruiker();
+  const tls = appData.teamleaders.length ? appData.teamleaders : fallbackTeamleaders;
+  const naamKnoppenHtml = moetIdentificeren ? `<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;text-align:left;max-height:260px;overflow:auto">
+      ${tls.map(tl => {
+        const weergave = tl.weergave || tl.naam;
+        return `<button type="button" onclick='kiesNaamVoorToegang(${JSON.stringify(JSON.stringify({ naam: tl.naam, weergave }))})' style="padding:13px;border:1.5px solid #d1d5db;border-radius:10px;background:#fff;font-size:15px;font-weight:600;color:#1a1a2e;cursor:pointer;text-align:left">${escapeHtml(weergave)}</button>`;
+      }).join('')}
+    </div>` : '';
   el.innerHTML = `<div style="box-sizing:border-box;max-width:420px;width:100%;background:#fff;border-radius:16px;padding:22px 18px;box-shadow:0 6px 28px rgba(0,0,0,.15);text-align:center">
-    <div style="font-size:44px;line-height:1">🔒</div>
+    <div style="font-size:44px;line-height:1">${moetIdentificeren ? '🪪' : '🔒'}</div>
     <div style="font-size:19px;font-weight:800;color:#1a1a2e;margin:10px 0 6px">${escapeHtml(t.titel)}</div>
     <div style="font-size:14.5px;color:#4b5563;line-height:1.45">${escapeHtml(t.tekst)}</div>
-    <div id="toegang-goedkeurders" style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;font-size:13.5px;color:#3730a3;line-height:1.5;text-align:left">Goedkeurders laden…</div>
+    ${naamKnoppenHtml}
+    ${!moetIdentificeren ? `<div id="toegang-goedkeurders" style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;font-size:13.5px;color:#3730a3;line-height:1.5;text-align:left">Goedkeurders laden…</div>` : ''}
     ${veilig ? `<div style="margin-top:16px;padding:12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;text-align:left">
       <div style="font-size:13px;font-weight:700;color:#9a3412;margin-bottom:8px">⚠️ Veiligheid blijft altijd mogelijk</div>
       <button type="button" onclick="openVeiligheidsScherm('s-lmra')" style="width:100%;padding:13px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-size:15px;font-weight:700;margin-bottom:8px">LMRA invullen</button>
       <button type="button" onclick="openVeiligheidsScherm('s-swb-invullen')" style="width:100%;padding:13px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-size:15px;font-weight:700">Startwerkbespreking invullen</button>
     </div>` : ''}
-    <button type="button" id="toegang-opnieuw" onclick="controleerToegang(true)" style="width:100%;margin-top:14px;padding:13px;border:1.5px solid #d1d5db;border-radius:10px;background:#fff;color:#1a1a2e;font-size:15px;font-weight:700">Opnieuw controleren</button>
+    ${!moetIdentificeren ? `<button type="button" id="toegang-opnieuw" onclick="controleerToegang(true)" style="width:100%;margin-top:14px;padding:13px;border:1.5px solid #d1d5db;border-radius:10px;background:#fff;color:#1a1a2e;font-size:15px;font-weight:700">Opnieuw controleren</button>` : ''}
     ${huidigeGebruiker() ? `<button type="button" onclick="verbergToegangScherm();algemeenUitloggen()" style="margin-top:10px;background:none;border:none;color:#6b7280;font-size:13px;text-decoration:underline">Andere naam kiezen</button>` : ''}
   </div>`;
   el.style.display = 'flex';
-  laadGoedkeurders().then(namen => {
-    const g = document.getElementById('toegang-goedkeurders');
-    if (!g) return;
-    g.innerHTML = `Vraag goedkeuring voor dit toestel aan <b>${escapeHtml(goedkeurdersZin(namen))}</b>. Zij kunnen je toestel goedkeuren in WerfKompas Beheer. Tik daarna op "Opnieuw controleren".`;
-  });
+  if (!moetIdentificeren) {
+    laadGoedkeurders().then(namen => {
+      const g = document.getElementById('toegang-goedkeurders');
+      if (!g) return;
+      g.innerHTML = `Vraag goedkeuring voor dit toestel aan <b>${escapeHtml(goedkeurdersZin(namen))}</b>. Zij kunnen je toestel goedkeuren in WerfKompas Beheer. Tik daarna op "Opnieuw controleren".`;
+    });
+  }
+}
+
+// Naam kiezen vanaf het wacht-scherm zelf (toestel nog niet goedgekeurd): bewaart de
+// naam net als kiesIngelogdeTeamleader, maar springt niet naar Home — het toestel moet
+// eerst nog goedgekeurd worden. controleerToegang() stuurt de naam meteen mee, zodat
+// kantoor in Beheer → Toestellen voortaan weet wie op goedkeuring wacht.
+function kiesNaamVoorToegang(json) {
+  const mij = JSON.parse(json);
+  localStorage.setItem('ingelogdeTeamleader', JSON.stringify(mij));
+  controleerToegang(true);
 }
 
 function openVeiligheidsScherm(id) {
@@ -5518,7 +5545,7 @@ async function laadMijnDashboard() {
 // ── LEVERING BEVESTIGEN — vanuit de "Levering verwacht"-melding op het
 // dashboard, geschreven naar de eigen tabel bestelling_bevestigingen (dit
 // project), die WerfKompas Beheer op zijn beurt uitleest om de status van
-// de bestelling automatisch op "Geleverd op werf" te zetten. Een unieke
+// de bestelling automatisch op "Op werf" te zetten. Een unieke
 // index op bestelling_id voorkomt dubbele bevestigingen (bv. als twee
 // ploegbazen op dezelfde werf tegelijk bevestigen). De foto van de
 // leveringbon is bewust optioneel (i.t.t. de losse "Levering"-functie, waar
