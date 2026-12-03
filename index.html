@@ -12512,6 +12512,77 @@ let lmraStapNr = 1;
 let lmraBezetting = [];
 let lmraAntwoorden = {};
 let lmraOpmerkingenPerVraag = {};
+let lmraBewijsFotos = {};
+let lmraValidatiePoging = false;
+
+// ── BEWIJSVRAAG VAN DE DAG ───────────────────────────────────
+// Ploegbazen tikken uit gewoonte blind "OK" bij elke vraag. Daarom wijzen we
+// elke dag 2 vragen aan (op basis van de datum, dus voor iedereen dezelfde dag
+// hetzelfde) waarbij een foto of korte toelichting verplicht is — dat dwingt
+// om de situatie echt te bekijken i.p.v. op routine te antwoorden.
+function lmraBewijsIndexen() {
+  const datumStr = document.getElementById('lmra-datum')?.value || docVandaag();
+  let hash = 0;
+  for (let i = 0; i < datumStr.length; i++) hash = (hash * 31 + datumStr.charCodeAt(i)) >>> 0;
+  const n = LMRA_VRAGEN.length;
+  const i1 = hash % n;
+  let i2 = Math.floor(hash / n) % n;
+  if (i2 === i1) i2 = (i2 + 1) % n;
+  return [i1, i2];
+}
+function lmraBewijsCompleet(i) {
+  return !!((lmraOpmerkingenPerVraag[i] || '').trim() || (lmraBewijsFotos[i] && lmraBewijsFotos[i].url));
+}
+function lmraValideerVragen() {
+  const onbeantwoordIdx = LMRA_VRAGEN.findIndex((_, i) => !lmraAntwoorden[i]);
+  if (onbeantwoordIdx !== -1) {
+    const tel = LMRA_VRAGEN.filter((_, i) => !lmraAntwoorden[i]).length;
+    return { index: onbeantwoordIdx, melding: 'Beantwoord nog ' + tel + ' vraag/vragen voor je verder kan.' };
+  }
+  const bewijsMissing = lmraBewijsIndexen().find(i => !lmraBewijsCompleet(i));
+  if (bewijsMissing !== undefined) {
+    return { index: bewijsMissing, melding: 'Voeg bij vraag ' + (bewijsMissing + 1) + ' een foto of korte toelichting toe (bewijsvraag van vandaag).' };
+  }
+  return null;
+}
+function lmraToonValidatiefout(fout) {
+  alert(fout.melding);
+  lmraValidatiePoging = true;
+  renderLmraVragen();
+  setTimeout(() => document.getElementById('lmra-vraag-' + fout.index)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+}
+function lmraBewijsFotoKiezen(i) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
+  input.onchange = () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => verkleenFoto(e.target.result, 1200, (b64) => lmraBewijsFotoUpload(i, b64), () => { lmraBewijsFotos[i] = {}; renderLmraVragen(); });
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+async function lmraBewijsFotoUpload(i, b64) {
+  lmraBewijsFotos[i] = { bezig: true };
+  renderLmraVragen();
+  if (!sb) { lmraBewijsFotos[i] = {}; renderLmraVragen(); return; }
+  try {
+    const blob = dataURLtoBlob(b64);
+    const path = 'lmra/' + Date.now() + '-' + i + '.jpg';
+    const { error } = await sb.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    const { data: pub } = sb.storage.from('fotos').getPublicUrl(path);
+    lmraBewijsFotos[i] = { url: pub.publicUrl, path };
+  } catch (e) {
+    lmraBewijsFotos[i] = {};
+  }
+  renderLmraVragen();
+}
+function lmraBewijsFotoVerwijderen(i) {
+  delete lmraBewijsFotos[i];
+  renderLmraVragen();
+}
 
 async function initLmra() {
   document.getElementById('lmra-datum').value = docVandaag();
@@ -12529,6 +12600,8 @@ async function initLmra() {
   renderLmraBezettingTags();
   lmraAntwoorden = {};
   lmraOpmerkingenPerVraag = {};
+  lmraBewijsFotos = {};
+  lmraValidatiePoging = false;
   renderLmraVragen();
   aaSigState['lmra-sig'] = null;
   const c = document.getElementById('aa-canvas-lmra-sig');
@@ -12584,20 +12657,38 @@ function renderLmraBezettingTags() {
 function renderLmraVragen() {
   const wrap = document.getElementById('lmra-vragen-lijst');
   if (!wrap) return;
-  wrap.innerHTML = LMRA_VRAGEN.map((vraag, i) => `
-    <div style="padding:10px 0;border-bottom:1px solid #f0f2f8">
-      <div style="font-size:13px;margin-bottom:8px">${i+1}. ${escapeHtml(vraag)}</div>
+  const bewijsIdx = lmraBewijsIndexen();
+  wrap.innerHTML = LMRA_VRAGEN.map((vraag, i) => {
+    const isBewijs = bewijsIdx.includes(i);
+    const onbeantwoord = lmraValidatiePoging && !lmraAntwoorden[i];
+    const bewijsOntbreekt = lmraValidatiePoging && isBewijs && !lmraBewijsCompleet(i);
+    const foto = lmraBewijsFotos[i];
+    return `
+    <div id="lmra-vraag-${i}" style="padding:10px 0;border-bottom:1px solid #f0f2f8${(onbeantwoord||bewijsOntbreekt) ? ';background:#FDECEA;margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:8px' : ''}">
+      <div style="font-size:13px;margin-bottom:8px">${i+1}. ${escapeHtml(vraag)}${isBewijs ? ' <span style="background:#FFF3DC;color:#8A6116;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;white-space:nowrap">🔍 Bewijsvraag vandaag</span>' : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         ${LMRA_ANTWOORDEN.map(a => `
           <button type="button" onclick="lmraSetAntwoord(${i},'${a.val}')"
             style="flex:1;min-width:70px;padding:8px 4px;border-radius:8px;border:2px solid ${a.bg};background:${lmraAntwoorden[i]===a.val ? a.bg : '#fff'};color:${lmraAntwoorden[i]===a.val ? '#fff' : a.fg};font-size:11.5px;font-weight:700;cursor:pointer">${a.label}</button>
         `).join('')}
       </div>
-      <input type="text" class="form-input" placeholder="Opmerking bij deze vraag (optioneel)"
+      ${onbeantwoord ? '<div style="color:#A32D2D;font-size:11.5px;margin-top:6px">Kies een antwoord.</div>' : ''}
+      <input type="text" class="form-input" placeholder="${isBewijs ? 'Korte toelichting (verplicht, of voeg een foto toe)' : 'Opmerking bij deze vraag (optioneel)'}"
         value="${escapeHtml(lmraOpmerkingenPerVraag[i]||'')}"
         oninput="lmraOpmerkingenPerVraag[${i}]=this.value"
         style="margin-top:8px;font-size:12.5px;padding:7px 10px">
-    </div>`).join('');
+      ${isBewijs ? `
+        <div style="margin-top:8px">
+          ${foto && foto.url ? `
+            <div style="position:relative;display:inline-block">
+              <img src="${foto.url}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #D0D5F0">
+              <button type="button" onclick="lmraBewijsFotoVerwijderen(${i})" style="position:absolute;top:-6px;right:-6px;background:#A32D2D;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer">✕</button>
+            </div>` : foto && foto.bezig ? `<span style="font-size:12px;color:#888">⏳ Foto wordt opgeslagen...</span>` : `
+            <button type="button" onclick="lmraBewijsFotoKiezen(${i})" style="background:#fff;color:#3547C8;border:1px dashed #3547C8;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📷 Foto toevoegen</button>`}
+          ${bewijsOntbreekt ? '<div style="color:#A32D2D;font-size:11.5px;margin-top:6px">Voeg een foto toe of vul de toelichting in.</div>' : ''}
+        </div>` : ''}
+    </div>`;
+  }).join('');
 }
 function lmraSetAntwoord(i, val) {
   lmraAntwoorden[i] = val;
@@ -12607,6 +12698,10 @@ function lmraSetAntwoord(i, val) {
 function lmraStap(delta) {
   if (delta > 0 && lmraStapNr === 1 && !document.getElementById('lmra-project').value) {
     alert('Kies eerst een project.'); return;
+  }
+  if (delta > 0 && lmraStapNr === 2) {
+    const fout = lmraValideerVragen();
+    if (fout) { lmraToonValidatiefout(fout); return; }
   }
   lmraStapNr = Math.max(1, Math.min(3, lmraStapNr + delta));
   updateLmraNav();
@@ -12627,6 +12722,12 @@ function updateLmraNav() {
 
 async function submitLmra() {
   const statusEl = document.getElementById('lmra-submit-status');
+  const fout = lmraValideerVragen();
+  if (fout) {
+    lmraStapNr = 2; updateLmraNav();
+    lmraToonValidatiefout(fout);
+    return;
+  }
   if (!sb && !initSupabase()) {
     statusEl.innerHTML = '<div class="err-box">❌ Geen verbinding met de server. Controleer je internetverbinding en probeer opnieuw.</div>';
     return;
@@ -12639,6 +12740,7 @@ async function submitLmra() {
   const vragenPayload = LMRA_VRAGEN.map((vraag, i) => ({
     vraag, antwoord: lmraAntwoorden[i] || 'nvt',
     opmerking: (lmraOpmerkingenPerVraag[i] || '').trim(),
+    ...(lmraBewijsFotos[i] && lmraBewijsFotos[i].url ? { foto_url: lmraBewijsFotos[i].url, foto_path: lmraBewijsFotos[i].path } : {}),
   }));
   const heeftRood = vragenPayload.some(v => v.antwoord === 'rood');
   const uitvoerder = document.getElementById('lmra-uitvoerder').value;
@@ -12721,6 +12823,10 @@ const CHANGELOG_VA = [
   ]},
   { version:7, datum:'3 december 2026', items:[
     {icon:"⏱", titel:"Werkte iemand langer of korter?", tekst:"Bij de dagregistratie kan je nu per persoon afwijkende uren invullen. Vul bij \"Uren per persoon\" en \"Aantal personen\" enkel de mensen die evenveel uren maakten, en zet wie langer of korter werkte apart in het nieuwe vak eronder. De app toont meteen het totaal aantal mensuren."},
+  ]},
+  { version:8, datum:'3 december 2026', items:[
+    {icon:"✅", titel:"LMRA: elke vraag verplicht", tekst:"Elke controlevraag moet nu echt beantwoord zijn voor je verder kan — ontbreekt er eentje, dan springt de app er automatisch naartoe."},
+    {icon:"🔍", titel:"Bewijsvraag van de dag", tekst:"Elke dag wijst de app 2 vragen aan waarbij een foto of korte toelichting verplicht is, zodat je echt even gaat kijken in plaats van automatisch OK te tikken."},
   ]},
 ];
 
