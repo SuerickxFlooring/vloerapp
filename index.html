@@ -985,9 +985,26 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Aantal wachtuur</label>
         <input type="text" inputmode="decimal" class="form-input" id="rb-wacht-uren" placeholder="Bv. 2,5" autocomplete="off">
       </div>
+      <div class="form-group" id="rb-wacht-reden-groep" style="display:none">
+        <label class="form-label">Waarop werd gewacht?</label>
+        <select class="form-select" id="rb-wacht-reden" onchange="rbWachtRedenGewijzigd()">
+          <option value="">Kies de reden...</option>
+          <option>Werkvergunning of vuurvergunning</option>
+          <option>Veiligheidsfilm, onthaal of toolbox</option>
+          <option>Aanmelden aan portier / poort</option>
+          <option>Wachten op klant of verantwoordelijke</option>
+          <option>Zone niet vrij of niet leeggemaakt</option>
+          <option>Wachten op andere aannemer</option>
+          <option>Geen stroom, water, licht of ventilatie</option>
+          <option>Heftruck of hoogwerker niet beschikbaar</option>
+          <option>Evacuatie, alarm of stilgelegd door klant</option>
+          <option>Levering of materiaal niet toegekomen</option>
+          <option value="Andere">Andere (beschrijf hieronder)</option>
+        </select>
+      </div>
       <div class="form-group" id="rb-wacht-opm-groep" style="display:none">
-        <label class="form-label">Opmerkingen <span style="font-weight:400;color:#aaa">(optioneel)</span></label>
-        <textarea class="form-input" id="rb-wacht-opmerking" rows="3" placeholder="Extra info over de wachturen..."></textarea>
+        <label class="form-label" id="rb-wacht-opm-label">Opmerkingen <span style="font-weight:400;color:#aaa">(optioneel)</span></label>
+        <textarea class="form-input" id="rb-wacht-opmerking" rows="3" placeholder="Op wie/wat gewacht, van hoe laat tot hoe laat, met hoeveel man..."></textarea>
       </div>
     </div>
 
@@ -9750,7 +9767,9 @@ function getRbNaam() {
 async function initRegiebon() {
   rbToonKeuze();
   document.getElementById('rb-wacht-uren').value = '';
+  document.getElementById('rb-wacht-reden').value = '';
   document.getElementById('rb-wacht-opmerking').value = '';
+  rbWachtRedenGewijzigd();
   document.getElementById('rb-datum').value = docVandaag();
   document.getElementById('rb-naam-manueel').value = '';
   const mij = huidigeGebruiker();
@@ -9830,6 +9849,7 @@ function rbKies(modus) {
   document.getElementById('rb-titel').textContent = wacht ? '⏱ Wachturen' : '🧾 Regiebon';
   document.getElementById('rb-omschrijving-groep').style.display = wacht ? 'none' : '';
   document.getElementById('rb-wacht-groep').style.display = wacht ? '' : 'none';
+  document.getElementById('rb-wacht-reden-groep').style.display = wacht ? '' : 'none';
   document.getElementById('rb-wacht-opm-groep').style.display = wacht ? '' : 'none';
   rbStapNr = 1;
   updateRbNav();
@@ -9850,6 +9870,17 @@ function rbWachtUren() {
   return isNaN(n) ? NaN : Math.round(n * 100) / 100;
 }
 
+// Geeft de gekozen reden terug ('Andere' inbegrepen), of '' als nog niets gekozen is
+function rbWachtReden() {
+  return (document.getElementById('rb-wacht-reden')?.value || '').trim();
+}
+// Bij "Andere" is de opmerking de enige plek waar de reden staat — dan wel verplicht.
+function rbWachtRedenGewijzigd() {
+  const andere = rbWachtReden() === 'Andere';
+  const lbl = document.getElementById('rb-wacht-opm-label');
+  if (lbl) lbl.innerHTML = andere ? 'Opmerkingen <span style="font-weight:400;color:#A32D2D">(verplicht — beschrijf de reden)</span>' : 'Opmerkingen <span style="font-weight:400;color:#aaa">(optioneel)</span>';
+}
+
 // Geeft een foutmelding terug, of '' als alles klopt
 function rbControleerWacht() {
   if (!document.getElementById('rb-datum').value) return 'Vul de datum in.';
@@ -9858,6 +9889,9 @@ function rbControleerWacht() {
   const uren = rbWachtUren();
   if (isNaN(uren) || uren <= 0) return 'Vul het aantal wachtuur in (bv. 2,5).';
   if (uren > RB_WACHT_MAX_UREN) return 'Dat zijn meer dan ' + RB_WACHT_MAX_UREN + ' uur. Controleer het aantal wachtuur.';
+  const reden = rbWachtReden();
+  if (!reden) return 'Kies waarop gewacht werd.';
+  if (reden === 'Andere' && !document.getElementById('rb-wacht-opmerking').value.trim()) return 'Beschrijf bij "Opmerkingen" waarop gewacht werd.';
   return '';
 }
 
@@ -9870,6 +9904,7 @@ function rbRenderWachtSamenvatting() {
       <div style="font-weight:700;font-size:15px;margin-bottom:10px">⏱ Wachturen</div>
       <div style="font-size:14px;color:#333;display:flex;flex-direction:column;gap:4px">
         <div><strong>Aantal wachtuur:</strong> ${isNaN(uren) ? '—' : String(uren).replace('.', ',')} uur</div>
+        <div><strong>Waarop gewacht:</strong> ${escapeHtml(rbWachtReden() || '—')}</div>
         <div><strong>Project:</strong> ${escapeHtml(getRbProjectNaam() || '—')}</div>
         <div><strong>Datum:</strong> ${escapeHtml(document.getElementById('rb-datum').value)}</div>
         <div><strong>Ingediend door:</strong> ${escapeHtml(getRbNaam())}</div>
@@ -10232,13 +10267,14 @@ async function submitRegiebon() {
   const sigKlant = rbGetSigData('klant');
   const klantNaam = document.getElementById('rb-klant-naam').value.trim();
 
-  const wachtOpm = rbModus === 'wacht' ? document.getElementById('rb-wacht-opmerking').value.trim() : '';
+  const wachtOpm   = rbModus === 'wacht' ? document.getElementById('rb-wacht-opmerking').value.trim() : '';
+  const wachtReden = rbModus === 'wacht' ? rbWachtReden() : '';
 
   const bon = {
     project_id:      getRbProjectId() || null,
     project_naam:    getRbProjectNaam(),
     datum:           document.getElementById('rb-datum').value,
-    omschrijving:    rbModus === 'wacht' ? (wachtOpm ? 'Wachturen — ' + wachtOpm : 'Wachturen') : document.getElementById('rb-omschrijving').value.trim(),
+    omschrijving:    rbModus === 'wacht' ? ('Wachturen — ' + wachtReden + (wachtOpm ? ' — ' + wachtOpm : '')) : document.getElementById('rb-omschrijving').value.trim(),
     ingediend_door:  getRbNaam(),
     klant_naam:      klantNaam,
     handtekening_pb:    sigPb    || '',
@@ -10248,7 +10284,7 @@ async function submitRegiebon() {
   };
 
   // Wachturen = één regel "Wachturen" in uren; kantoor herkent de bon aan de categorie
-  const items = rbModus === 'wacht' ? [{ categorie: 'Wachturen', omschrijving: 'Wachturen', aantal: String(rbWachtUren()), eenheid: 'UUR', opmerking: wachtOpm }] : rbItems.map(item => ({
+  const items = rbModus === 'wacht' ? [{ categorie: 'Wachturen', omschrijving: wachtReden, aantal: String(rbWachtUren()), eenheid: 'UUR', opmerking: wachtOpm }] : rbItems.map(item => ({
     categorie:   item.cat,
     omschrijving: item.naam,
     aantal:      String(item.aantal),
@@ -12857,6 +12893,9 @@ const CHANGELOG_VA = [
     {icon:"✅", titel:"LMRA: elke vraag verplicht", tekst:"Elke controlevraag moet nu echt beantwoord zijn voor je verder kan — ontbreekt er eentje, dan springt de app er automatisch naartoe."},
     {icon:"🔍", titel:"Bewijsvraag van de dag", tekst:"Elke dag wijst de app 1 vraag aan waarbij een foto of korte toelichting verplicht is (tenzij je N.v.t. kiest), zodat je echt even gaat kijken in plaats van automatisch OK te tikken."},
     {icon:"🔀", titel:"Vragen soms in andere volgorde", tekst:"De volgorde van de controlevragen wisselt per week, zodat je ze niet op routine kan afwerken. Elke vraag houdt wel haar eigen nummer."},
+  ]},
+  { version:9, datum:'3 december 2026', items:[
+    {icon:"⏱", titel:"Wachturen: waarop gewacht?", tekst:"Bij Regiebon → Wachturen kies je nu uit een lijst waarop gewacht werd (vergunning, veiligheidsfilm, portier, klant, ...). Staat jouw reden er niet bij, kies dan \"Andere\" en beschrijf het bij Opmerkingen."},
   ]},
 ];
 
