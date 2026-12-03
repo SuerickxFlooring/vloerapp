@@ -904,6 +904,42 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Producten</label>
         <div id="best-lijnen"></div>
         <button type="button" onclick="bestVoegLijnToe()" style="margin-top:8px;padding:9px 12px;border:1px dashed #b7c0e0;border-radius:10px;background:#f4f6fc;color:#3547C8;font-size:13px;font-weight:600;cursor:pointer;width:100%">+ Product toevoegen</button>
+        <button type="button" id="best-calc-toggle" onclick="bestCalcToggle()" style="margin-top:8px;padding:9px 12px;border:1px dashed #b7c0e0;border-radius:10px;background:#f4f6fc;color:#3547C8;font-size:13px;font-weight:600;cursor:pointer;width:100%">🔢 Via oppervlakte berekenen</button>
+
+        <!-- Mini-rekentool: dezelfde formule als het Berekening-scherm (zie berekenHoeveelheid),
+             maar met een optionele reserve — en meteen als lijn toe te voegen aan deze bestelling. -->
+        <div id="best-calc-box" style="display:none;background:#f7f8fc;border-radius:12px;padding:14px;margin-top:10px">
+          <div class="form-group">
+            <label class="form-label">Type ondervloer</label>
+            <select class="form-select" id="best-calc-vloer">
+              <option value="">Kies ondergrond...</option>
+              <option value="nieuwbeton">Nieuw beton (&lt; 28 dagen)</option>
+              <option value="oudbeton">Oud beton (&gt; 28 dagen)</option>
+              <option value="coating">Bestaande coating</option>
+              <option value="onbekend">Onbekend / te beoordelen</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Product</label>
+            <select class="form-select" id="best-calc-prod" onchange="bestCalcProductGewijzigd()"></select>
+          </div>
+          <div class="input-row">
+            <div class="form-group">
+              <label class="form-label">Oppervlakte (m²)</label>
+              <input type="text" class="form-input" id="best-calc-opp" placeholder="bv. 250" inputmode="decimal">
+            </div>
+            <div class="form-group" id="best-calc-dikte-wrap" style="display:none">
+              <label class="form-label">Dikte (mm)</label>
+              <input type="text" class="form-input" id="best-calc-dikte" placeholder="bv. 5" inputmode="decimal">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reserve <span style="font-weight:400;color:#aaa">(optioneel, bv. bij breuk/snijverlies)</span></label>
+            <input type="text" class="form-input" id="best-calc-reserve" placeholder="bv. 10 (%)" inputmode="decimal">
+          </div>
+          <button type="button" onclick="bestCalcBereken()" style="width:100%;padding:11px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">Bereken</button>
+          <div id="best-calc-result"></div>
+        </div>
       </div>
 
       <div class="form-group">
@@ -7749,6 +7785,26 @@ function showDetail(id) {
 // ═══════════════════════════════════════════════════════════
 // BEREKENING
 // ═══════════════════════════════════════════════════════════
+// Kernformule voor de hoeveelheidsberekening — gedeeld door het Berekening-
+// scherm hieronder en de mini-rekentool bij Bestelling doorgeven (zie
+// bestBereken()), zodat beide exact dezelfde cijfers geven. reservePct is
+// optioneel (enkel gebruikt bij Bestelling, niet bij het Berekening-scherm
+// zelf — dat toont het effectieve verbruik, geen besteladvies).
+function berekenHoeveelheid(p, vloer, opp, dikteMm, reservePct) {
+  const kgPerMm = (p.verbruikPerOndergrond && p.verbruikPerOndergrond[vloer] && p.verbruikPerOndergrond[vloer] > 0)
+    ? p.verbruikPerOndergrond[vloer]
+    : p.verbruikNorm;
+  const type = (p.type || '').toLowerCase();
+  const isDikte = type === 'mortel' || type === 'egaline';
+  const dikte = isDikte ? (dikteMm || 0) : 1;
+  const kg = isDikte ? kgPerMm * (dikte || 1) : kgPerMm;
+  const verpakking = p.verpakking || 25;
+  const totkg = Math.round(opp * kg * 100) / 100;
+  const metReserveKg = reservePct ? Math.round(totkg * (1 + reservePct / 100) * 100) / 100 : totkg;
+  const sets = Math.ceil(metReserveKg / verpakking);
+  return { isDikte, kgPerMm, kg, dikte, verpakking, totkg, metReserveKg, sets };
+}
+
 function berekenAlles() {
   const vloer = document.getElementById('c-vloer').value;
   const prodId = parseInt(document.getElementById('c-systeem').value);
@@ -7760,18 +7816,8 @@ function berekenAlles() {
   const p = prods.find(x => x.id === prodId);
   if (!p) { res.innerHTML = '<div class="warn-box">⚠️ Product niet gevonden.</div>'; return; }
 
-  // Kies verbruik op basis van ondergrond
-  const kgPerMm = (p.verbruikPerOndergrond && p.verbruikPerOndergrond[vloer] && p.verbruikPerOndergrond[vloer] > 0)
-    ? p.verbruikPerOndergrond[vloer]
-    : p.verbruikNorm;
-  const type = (p.type || '').toLowerCase();
-  const isDikte = type === 'mortel' || type === 'egaline';
-  const dikte = isDikte ? getDikteInMm() : 1;
+  const { isDikte, kgPerMm, kg, dikte, verpakking, totkg, sets } = berekenHoeveelheid(p, vloer, opp, getDikteInMm());
   const dikteLabel = isDikte ? (dikteEenheid === 'cm' ? (dikte/10).toFixed(1) + ' cm' : dikte + ' mm') : '';
-  const kg = isDikte ? kgPerMm * (dikte || 1) : kgPerMm;
-  const verpakking = p.verpakking || 25;
-  const totkg = Math.round(opp * kg * 100) / 100;
-  const sets = Math.ceil(totkg / verpakking);
 
   // Laagopbouw kleur op basis van type
   const typeKleur = {epoxy:'#378ADD', pu:'#639922', ucrete:'#EF9F27', egaline:'#888888', overige:'#999999'};
@@ -8794,6 +8840,15 @@ function initBestelling() {
   document.getElementById('best-opmerking').value = '';
   document.getElementById('best-project-manueel').value = '';
   bestKiesWerf(laatste || '');
+  // Mini-rekentool: dichtklappen en lege starten bij elke nieuwe bestelling.
+  document.getElementById('best-calc-box').style.display = 'none';
+  document.getElementById('best-calc-vloer').value = '';
+  document.getElementById('best-calc-prod').value = '';
+  document.getElementById('best-calc-opp').value = '';
+  document.getElementById('best-calc-dikte').value = '';
+  document.getElementById('best-calc-dikte-wrap').style.display = 'none';
+  document.getElementById('best-calc-reserve').value = '';
+  document.getElementById('best-calc-result').innerHTML = '';
   const mij = huidigeGebruiker();
   // Ploegbaas op eigen toestel: bestelling gaat vanzelf onder zijn eigen naam, geen
   // keuze nodig. Enkel kantoor/beheer (geen aangemelde ploegbaas) kiest de ploegbaas.
@@ -8842,6 +8897,75 @@ function bestLijnen() {
     aantal: r.querySelector('.best-l-aantal').value.trim(),
     eenheid: r.querySelector('.best-l-eenheid').value.trim(),
   })).filter(l => l.product);
+}
+
+// ── MINI-REKENTOOL BIJ BESTELLING — zelfde formule als het Berekening-scherm
+// (berekenHoeveelheid), met optionele reserve, en meteen als lijn toe te voegen.
+function bestCalcToggle() {
+  const box = document.getElementById('best-calc-box');
+  const open = box.style.display !== 'none';
+  box.style.display = open ? 'none' : 'block';
+  if (!open) bestCalcVulProductDropdown();
+}
+
+function bestCalcVulProductDropdown() {
+  const sel = document.getElementById('best-calc-prod');
+  if (!sel || sel.options.length) return; // eenmalig vullen volstaat, lijst verandert niet tijdens het gebruik
+  const prods = appData.products.length ? appData.products : fallbackProducts;
+  const perType = {};
+  prods.forEach(p => { (perType[p.type || 'overige'] = perType[p.type || 'overige'] || []).push(p); });
+  sel.innerHTML = '<option value="">Kies product...</option>' + Object.keys(perType).sort().map(type =>
+    `<optgroup label="${escapeHtml(type)}">${perType[type].map(p => `<option value="${p.id}">${escapeHtml(p.naam)}</option>`).join('')}</optgroup>`
+  ).join('');
+}
+
+function bestCalcProductGewijzigd() {
+  const prods = appData.products.length ? appData.products : fallbackProducts;
+  const p = prods.find(x => x.id === parseInt(document.getElementById('best-calc-prod').value));
+  const type = p ? (p.type || '').toLowerCase() : '';
+  document.getElementById('best-calc-dikte-wrap').style.display = (type === 'mortel' || type === 'egaline') ? 'block' : 'none';
+  document.getElementById('best-calc-result').innerHTML = '';
+}
+
+function bestCalcBereken() {
+  const res = document.getElementById('best-calc-result');
+  const vloer = document.getElementById('best-calc-vloer').value;
+  const prods = appData.products.length ? appData.products : fallbackProducts;
+  const p = prods.find(x => x.id === parseInt(document.getElementById('best-calc-prod').value));
+  const opp = pf(document.getElementById('best-calc-opp').value, 0);
+  if (!vloer || !p || !opp) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul ondergrond, product en oppervlakte in.</div>'; return; }
+
+  const dikteMm = pf(document.getElementById('best-calc-dikte').value, 0);
+  const reserve = pf(document.getElementById('best-calc-reserve').value, 0);
+  const r = berekenHoeveelheid(p, vloer, opp, dikteMm, reserve);
+  if (r.isDikte && !dikteMm) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul de dikte in mm in voor ' + escapeHtml(p.naam) + '.</div>'; return; }
+
+  res.innerHTML = `<div class="result-box" style="margin-top:10px">
+      <div class="result-line"><span class="rl">Benodigd</span><span class="rv">${r.totkg} kg</span></div>
+      ${reserve ? `<div class="result-line"><span class="rl">Incl. ${reserve}% reserve</span><span class="rv">${r.metReserveKg} kg</span></div>` : ''}
+      <div class="result-line"><span class="rl">Te bestellen (${r.verpakking} kg/set)</span><span class="rv">${r.sets} sets</span></div>
+    </div>
+    <button type="button" onclick="bestCalcVoegToe(${p.id},${r.sets})" style="width:100%;margin-top:8px;padding:11px;background:#3B6D11;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">📦 Toevoegen aan bestelling (${r.sets} sets ${escapeHtml(p.naam)})</button>`;
+}
+
+// Vult de eerste nog lege productregel, of voegt anders een nieuwe toe —
+// zo blijft een al ingevulde regel (handmatig toegevoegd) altijd staan. Werkt met het
+// product-id (niet de naam als string) zodat een apostrof of aanhalingsteken in een
+// productnaam de onclick-markup nooit kan breken.
+function bestCalcVoegToe(prodId, sets) {
+  const prods = appData.products.length ? appData.products : fallbackProducts;
+  const p = prods.find(x => x.id === prodId);
+  if (!p) return;
+  let rij = Array.from(document.querySelectorAll('#best-lijnen .best-lijn')).find(r => !r.querySelector('.best-l-product').value.trim());
+  if (!rij) { bestVoegLijnToe(); rij = document.querySelector('#best-lijnen .best-lijn:last-child'); }
+  rij.querySelector('.best-l-product').value = p.naam;
+  rij.querySelector('.best-l-aantal').value = String(sets);
+  rij.querySelector('.best-l-eenheid').value = 'sets';
+
+  // Klaarzetten voor een eventueel volgend product, resultaat alvast wissen.
+  document.getElementById('best-calc-opp').value = '';
+  document.getElementById('best-calc-dikte').value = '';
+  document.getElementById('best-calc-result').innerHTML = '<div class="ok-box">✓ Toegevoegd aan de bestelling hieronder.</div>';
 }
 
 function bestLaad() { try { return JSON.parse(localStorage.getItem('bestellingen_app') || '[]'); } catch (e) { return []; } }
@@ -12896,6 +13020,9 @@ const CHANGELOG_VA = [
   ]},
   { version:9, datum:'3 december 2026', items:[
     {icon:"⏱", titel:"Wachturen: waarop gewacht?", tekst:"Bij Regiebon → Wachturen kies je nu uit een lijst waarop gewacht werd (vergunning, veiligheidsfilm, portier, klant, ...). Staat jouw reden er niet bij, kies dan \"Andere\" en beschrijf het bij Opmerkingen."},
+  ]},
+  { version:10, datum:'3 december 2026', items:[
+    {icon:"🔢", titel:"Bestelling doorgeven: via oppervlakte berekenen", tekst:"Bij Bestelling doorgeven staat nu ook \"Via oppervlakte berekenen\": kies ondergrond, product en m², vul eventueel een reserve % in, en voeg het berekende aantal sets rechtstreeks toe aan je bestelling."},
   ]},
 ];
 
