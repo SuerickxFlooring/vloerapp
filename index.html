@@ -12913,16 +12913,14 @@ function renderUpdateBody(releases){
 }
 
 // Toont het update-venster automatisch, maar pas na aanmelding (anders
-// verschijnt het over het "Wie ben jij?"-scherm), en enkel gedurende de
-// eerste 2 keer dat de app na een nieuwe release wordt gebruikt — daarna
-// niet meer vanzelf, maar wel nog altijd terug te vinden via het kleine
-// ✨-knopje bovenaan Home (zie toonVolledigeChangelog()).
+// verschijnt het over het "Wie ben jij?"-scherm), en precies 1x per nieuwe
+// release — daarna niet meer vanzelf, maar wel nog altijd terug te vinden
+// via het kleine ✨-knopje bovenaan Home (zie toonVolledigeChangelog()).
 function toonUpdateVensterIndienNieuw(){
   if (!huidigeGebruiker() && !beheerIngelogd) return;
 
-  // Eenmalige migratie van de oude "gezien"-vlag (versie werd na 1x tonen
-  // meteen als definitief gelezen gemarkeerd) naar de nieuwe teller-aanpak,
-  // zodat bestaande gebruikers niet plots de volledige geschiedenis herzien.
+  // Eenmalige migratie van de oude "gezien"-vlag naar de "erkend"-sleutel
+  // (beide hielden al hetzelfde bij: tot welke versie werd al getoond).
   const oudeVlag = localStorage.getItem('va_update_gezien');
   if (oudeVlag && localStorage.getItem('va_update_erkend') === null) {
     localStorage.setItem('va_update_erkend', oudeVlag);
@@ -12932,24 +12930,16 @@ function toonUpdateVensterIndienNieuw(){
   const nieuweReleases = CHANGELOG_VA.filter(r=>r.version>erkendTot);
   if (!nieuweReleases.length) return;
 
-  let teller = parseInt(localStorage.getItem('va_update_teller'),10) || 0;
-  if (teller >= 2) return; // al 2x getoond sinds deze release — niet meer vanzelf tonen
-
-  teller++;
-  localStorage.setItem('va_update_teller', String(teller));
-  if (teller >= 2) {
-    // Klaar met vanzelf tonen: markeer deze release als "erkend" en reset de
-    // teller alvast, zodat een volgende nieuwe release weer bij 0 begint.
-    localStorage.setItem('va_update_erkend', String(Math.max(...nieuweReleases.map(r=>r.version))));
-    localStorage.setItem('va_update_teller', '0');
-  }
+  // Meteen als "erkend" markeren: ongezien wordt dit dus maar 1x automatisch
+  // getoond, en een al geziene release komt nooit meer terug vanzelf.
+  localStorage.setItem('va_update_erkend', String(Math.max(...nieuweReleases.map(r=>r.version))));
 
   renderUpdateBody(nieuweReleases);
   document.getElementById('update-modal').classList.add('open');
 }
 
 // Klein, subtiel ✨-knopje bovenaan Home — laat op elk moment de volledige
-// changelog herbekijken, los van de automatische 2x-melding hierboven.
+// changelog herbekijken, los van de automatische eenmalige melding hierboven.
 function toonVolledigeChangelog(){
   renderUpdateBody(CHANGELOG_VA);
   document.getElementById('update-modal').classList.add('open');
