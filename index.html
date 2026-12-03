@@ -1594,6 +1594,12 @@ textarea.form-input{min-height:80px;resize:vertical}
           <div id="r-teamleden-tags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
           <input type="hidden" id="r-teamleden">
         </div>
+        <div class="form-group">
+          <label class="form-label">Werkte iemand langer of korter? <span style="font-weight:400;color:#999">(uitzondering)</span></label>
+          <div id="r-afwijk-lijst"></div>
+          <button type="button" onclick="afwijkToevoegen()" style="width:100%;background:#fff;color:#3547C8;border:1px dashed #3547C8;border-radius:10px;padding:11px;font-weight:700;cursor:pointer;min-height:44px">+ Afwijkende uren voor 1 persoon</button>
+          <div id="r-afwijk-totaal"></div>
+        </div>
         <div id="r-meetstaat-wrap"></div>
         <div class="form-group" id="r-omschrijving-wrap">
           <label class="form-label">Omschrijving van de werken</label>
@@ -6497,6 +6503,53 @@ function renderTeamledenTags() {
       ${escapeHtml(n)}
       <button type="button" onclick='verwijderTeamlid(${JSON.stringify(n)})' style="background:none;border:none;color:#3547C8;font-size:16px;line-height:1;cursor:pointer;padding:0 2px">✕</button>
     </span>`).join('');
+  renderAfwijkendeUren();
+}
+
+// ── AFWIJKENDE UREN — uitzondering: een paar teamleden werken langer (of korter) ──
+// Die uren gaan als aparte uren-rij naar kantoor (1 man x eigen uren) zodat de
+// mensuren per dag blijven kloppen; wie hier staat telt NIET mee in "Aantal personen".
+let regAfwijkendeUren = [];
+
+function afwijkNamen() {
+  const tl = document.getElementById('r-teamleader');
+  return [tl && tl.value, ...regTeamledenGeselecteerd].filter(Boolean);
+}
+function afwijkToevoegen() { regAfwijkendeUren.push({ naam: '', uren: '' }); renderAfwijkendeUren(); }
+function afwijkVerwijder(i) { regAfwijkendeUren.splice(i, 1); renderAfwijkendeUren(); regAutosave(); }
+function afwijkZet(i, veld, waarde) { if (regAfwijkendeUren[i]) regAfwijkendeUren[i][veld] = waarde; renderAfwijkTotaal(); regAutosave(); }
+function afwijkGeldig() { return regAfwijkendeUren.filter(a => a.naam && pf(a.uren, 0) > 0); }
+function afwijkOnvolledig() { return regAfwijkendeUren.some(a => !a.naam || !(pf(a.uren, 0) > 0)); }
+
+function renderAfwijkendeUren() {
+  const lijst = document.getElementById('r-afwijk-lijst');
+  if (!lijst) return;
+  const namen = afwijkNamen();
+  lijst.innerHTML = regAfwijkendeUren.map((a, i) => `
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <select class="form-select" style="flex:1;min-width:0" onchange="afwijkZet(${i},'naam',this.value)">
+        <option value="">Kies wie...</option>
+        ${namen.map(n => `<option value="${escapeHtml(n)}"${n === a.naam ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+        ${a.naam && !namen.includes(a.naam) ? `<option value="${escapeHtml(a.naam)}" selected>${escapeHtml(a.naam)}</option>` : ''}
+      </select>
+      <input type="text" class="form-input" style="width:84px" inputmode="decimal" placeholder="uren" value="${escapeHtml(String(a.uren || ''))}" oninput="afwijkZet(${i},'uren',this.value)">
+      <button type="button" onclick="afwijkVerwijder(${i})" style="background:none;border:none;color:#A32D2D;font-size:18px;line-height:1;cursor:pointer;padding:6px">&#10005;</button>
+    </div>`).join('');
+  renderAfwijkTotaal();
+}
+
+function renderAfwijkTotaal() {
+  const el = document.getElementById('r-afwijk-totaal');
+  if (!el) return;
+  const geldig = afwijkGeldig();
+  if (!geldig.length) { el.innerHTML = ''; return; }
+  const uren = pf(document.getElementById('r-uren').value, 0);
+  const man = pf(document.getElementById('r-man').value, 0);
+  const totaal = uren * man + geldig.reduce((s, a) => s + pf(a.uren, 0), 0);
+  el.innerHTML = `<div style="background:#EEF0FC;border:1px solid #D0D5F0;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#3547C8;margin-top:10px">
+    Totaal <strong>${totaal.toFixed(1).replace('.', ',')} mensuren</strong> = ${man || 0} x ${uren || 0}u ${geldig.map(a => '+ ' + escapeHtml(a.naam) + ' ' + String(pf(a.uren, 0)).replace('.', ',') + 'u').join(' ')}
+    <div style="color:#5a63a8;margin-top:4px">Vul bij "Aantal personen" enkel de personen die ${uren || 0}u werkten — wie hierboven staat wordt apart doorgegeven aan kantoor.</div>
+  </div>`;
 }
 
 function syncTeamledenHidden() {
@@ -6693,7 +6746,7 @@ let regAutosaveTimer = null;
 
 function regHeeftInhoud(s) {
   return !!(s.project || s.projectManual || s.datum || s.uren || s.omschrijving ||
-    s.teamleden.length || s.producten.length || s.temp || s.rv || s.ondergrond || s.vocht || s.opmerking);
+    s.teamleden.length || (s.afwijkendeUren || []).length || s.producten.length || s.temp || s.rv || s.ondergrond || s.vocht || s.opmerking);
 }
 
 function regSerializeState() {
@@ -6711,6 +6764,7 @@ function regSerializeState() {
     uren: document.getElementById('r-uren')?.value || '',
     man: document.getElementById('r-man')?.value || '',
     teamleden: regTeamledenGeselecteerd.slice(),
+    afwijkendeUren: JSON.parse(JSON.stringify(regAfwijkendeUren)),
     omschrijving: document.getElementById('r-omschrijving')?.value || '',
     meetstaatGeselecteerd: Array.from(regMeetstaatGeselecteerd),
     meetstaatVrijeInvoer: regMeetstaatVrijeInvoer,
@@ -6776,6 +6830,8 @@ function regApplyState(s) {
   regTeamledenGeselecteerd = (s.teamleden || []).slice();
   syncTeamledenHidden();
   renderTeamledenTags();
+  regAfwijkendeUren = (s.afwijkendeUren || []).map(a => ({ naam: a.naam || '', uren: a.uren || '' }));
+  renderAfwijkendeUren();
 
   regProducten = JSON.parse(JSON.stringify(s.producten || []));
   updateRegProductenLijst();
@@ -6834,6 +6890,8 @@ function regStartNieuw() {
   document.getElementById('r-man').value = '';
   const urenMelding0 = document.getElementById('r-uren-melding');
   if (urenMelding0) urenMelding0.innerHTML = '';
+  regAfwijkendeUren = [];
+  renderAfwijkendeUren();
   document.getElementById('r-omschrijving').value = '';
   document.getElementById('r-vloer').value = '';
   document.getElementById('r-temp').value = '';
@@ -7933,6 +7991,7 @@ function controleerRegistratieUren() {
       ⚠️ <strong>${uren}u per persoon</strong> lijkt niet realistisch voor 1 dag. Bedoelde je het totaal van de hele ploeg? Vul dan ook "Aantal personen" in, of pas de uren aan.
     </div>`;
   }
+  renderAfwijkTotaal();
 }
 
 function toonSamenvatting() {
@@ -7971,6 +8030,7 @@ function toonSamenvatting() {
   const urenOntbrekend = [];
   if (!uren0) urenOntbrekend.push('Uren per persoon');
   if (!man0)  urenOntbrekend.push('Aantal personen');
+  if (afwijkOnvolledig()) urenOntbrekend.push('Naam en uren bij "werkte iemand langer of korter?"');
 
   // Aan welke meetstaatpost werd gewerkt is, net als uren/aantal personen, écht verplicht (geen
   // vrijblijvende melding) zodat kantoor dit altijd kan koppelen bij Meetstaat-controle: ofwel minstens
@@ -8051,6 +8111,7 @@ function toonSamenvatting() {
     ${row('Teamleader', tl0 || '–')}
     ${row('Aantal uren (per werker)', uren0 ? uren0 + ' u' : '–')}
     ${row('Aantal personen', document.getElementById('r-man').value || '–')}
+    ${afwijkGeldig().map(a => row('Apart: ' + a.naam, String(pf(a.uren, 0)).replace('.', ',') + ' u')).join('')}
     ${row('Type ondervloer', vloerLabels[vloer0] || '–')}
     ${teamleden0.trim() ? `<div style="margin-top:6px;font-size:13px;color:#555"><strong>Andere teamleden:</strong> ${escapeHtml(teamleden0.trim())}</div>` : ''}
     ${omschrijving0 ? `<div style="margin-top:6px;background:#f7f7f7;border-radius:8px;padding:10px;font-size:13px;color:#555">${escapeHtml(omschrijving0)}</div>` : ''}
@@ -8084,6 +8145,11 @@ async function bevestigEnVerstuur() {
     const statusEl0 = document.getElementById('samenvatting-status');
     const ontbrekendVerplicht = [!urenWaarde && 'Uren per persoon', !manWaarde && 'Aantal personen'].filter(Boolean).join(' en ');
     if (statusEl0) statusEl0.innerHTML = '<span style="color:#A32D2D">🚫 ' + ontbrekendVerplicht + ' moet nog ingevuld worden.</span>';
+    return;
+  }
+  if (afwijkOnvolledig()) {
+    const statusEl0a = document.getElementById('samenvatting-status');
+    if (statusEl0a) statusEl0a.innerHTML = '<span style="color:#A32D2D">🚫 Vul bij "werkte iemand langer of korter?" zowel een naam als de uren in, of verwijder die regel.</span>';
     return;
   }
   // Meetstaatpost (of, als die nog niet gekend is, een omschrijving) is net als uren/aantal personen
@@ -8212,21 +8278,37 @@ async function submitRegistratie() {
     omschrijving: document.getElementById('r-omschrijving').value,
     opmerking,
   };
-  appData.uren.push(urenReg);
+  // Wie langer (of korter) werkte dan de rest krijgt een eigen uren-rij van 1 man,
+  // zodat de mensuren per dag in de cockpit blijven kloppen.
+  const urenRegs = [urenReg, ...afwijkGeldig().map(a => ({
+    timestamp,
+    datum,
+    project,
+    teamleader,
+    aantalUren: pf(a.uren, 0),
+    aantalMan: 1,
+    teamleden: a.naam,
+    omschrijving: ((document.getElementById('r-omschrijving').value || '') + ' — afwijkende uren: ' + a.naam).trim(),
+    opmerking,
+  }))];
+  urenRegs.forEach(r => appData.uren.push(r));
   try { localStorage.setItem('uren', JSON.stringify(appData.uren)); } catch(e) { console.error('[Uren] localStorage fout:', e); }
 
   let urenSynced = false;
   if (supabaseConfigured() && initSupabase() && navigator.onLine) {
-    try {
-      await insertUrenInSupabase(urenReg);
-      urenReg._synced = true;
-      urenSynced = true;
-    } catch(e) {
-      console.warn('[Uren] Versturen mislukt:', e.message);
-      urenReg._synced = false;
+    urenSynced = true;
+    for (const r of urenRegs) {
+      try {
+        await insertUrenInSupabase(r);
+        r._synced = true;
+      } catch(e) {
+        console.warn('[Uren] Versturen mislukt:', e.message);
+        r._synced = false;
+        urenSynced = false;
+      }
     }
   } else {
-    urenReg._synced = false;
+    urenRegs.forEach(r => { r._synced = false; });
   }
   localStorage.setItem('uren', JSON.stringify(appData.uren));
 
@@ -8324,6 +8406,8 @@ async function submitRegistratie() {
     document.getElementById('r-opmerking').value = '';
     document.getElementById('r-uren').value = '';
     document.getElementById('r-man').value = '';
+    regAfwijkendeUren = [];
+    renderAfwijkendeUren();
     resetTeamledenSelectie();
     document.getElementById('r-omschrijving').value = '';
     resetMeetstaatPicker();
@@ -12634,6 +12718,9 @@ const CHANGELOG_VA = [
   ]},
   { version:6, datum:'19 oktober 2026', items:[
     {icon:"✅", titel:"Meetstaatpost nu verplicht bij dagregistratie", tekst:"Kies voortaan verplicht aan welke meetstaatpost(en) je werkte. Staat je werk er niet bij of is de meetstaat nog niet gekend? Kies dan 'zelf invoeren' en omschrijf wat je deed — zo kan het kantoor je uren altijd aan de juiste post koppelen."},
+  ]},
+  { version:7, datum:'3 december 2026', items:[
+    {icon:"⏱", titel:"Werkte iemand langer of korter?", tekst:"Bij de dagregistratie kan je nu per persoon afwijkende uren invullen. Vul bij \"Uren per persoon\" en \"Aantal personen\" enkel de mensen die evenveel uren maakten, en zet wie langer of korter werkte apart in het nieuwe vak eronder. De app toont meteen het totaal aantal mensuren."},
   ]},
 ];
 
