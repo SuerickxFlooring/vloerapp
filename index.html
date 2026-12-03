@@ -929,7 +929,12 @@ textarea.form-input{min-height:80px;resize:vertical}
               <input type="text" class="form-input" id="best-calc-opp" placeholder="bv. 250" inputmode="decimal">
             </div>
             <div class="form-group" id="best-calc-dikte-wrap" style="display:none">
-              <label class="form-label">Dikte (mm)</label>
+              <label class="form-label">Dikte aan te brengen laag
+                <span style="float:right;display:flex;gap:0;border:1px solid #ddd;border-radius:8px;overflow:hidden">
+                  <button id="best-calc-dikte-mm" onclick="setBestCalcDikteEenheid('mm')" type="button" style="padding:4px 12px;font-size:13px;font-weight:600;border:none;background:#3547C8;color:#fff;cursor:pointer;min-height:30px">mm</button>
+                  <button id="best-calc-dikte-cm" onclick="setBestCalcDikteEenheid('cm')" type="button" style="padding:4px 12px;font-size:13px;font-weight:600;border:none;background:#fff;color:#666;cursor:pointer;min-height:30px">cm</button>
+                </span>
+              </label>
               <input type="text" class="form-input" id="best-calc-dikte" placeholder="bv. 5" inputmode="decimal">
             </div>
           </div>
@@ -8847,6 +8852,7 @@ function initBestelling() {
   document.getElementById('best-calc-opp').value = '';
   document.getElementById('best-calc-dikte').value = '';
   document.getElementById('best-calc-dikte-wrap').style.display = 'none';
+  setBestCalcDikteEenheid('mm');
   document.getElementById('best-calc-reserve').value = '';
   document.getElementById('best-calc-result').innerHTML = '';
   const mij = huidigeGebruiker();
@@ -8901,6 +8907,20 @@ function bestLijnen() {
 
 // ── MINI-REKENTOOL BIJ BESTELLING — zelfde formule als het Berekening-scherm
 // (berekenHoeveelheid), met optionele reserve, en meteen als lijn toe te voegen.
+let bestCalcDikteEenheid = 'mm';
+function setBestCalcDikteEenheid(eenheid) {
+  bestCalcDikteEenheid = eenheid;
+  document.getElementById('best-calc-dikte-mm').style.background = eenheid === 'mm' ? '#3547C8' : '#fff';
+  document.getElementById('best-calc-dikte-mm').style.color      = eenheid === 'mm' ? '#fff' : '#666';
+  document.getElementById('best-calc-dikte-cm').style.background = eenheid === 'cm' ? '#3547C8' : '#fff';
+  document.getElementById('best-calc-dikte-cm').style.color      = eenheid === 'cm' ? '#fff' : '#666';
+  document.getElementById('best-calc-dikte').placeholder = eenheid === 'cm' ? 'bv. 0.5' : 'bv. 5';
+}
+function bestCalcGetDikteInMm() {
+  const val = parseFloat((document.getElementById('best-calc-dikte')?.value || '').replace(',', '.')) || 0;
+  return bestCalcDikteEenheid === 'cm' ? val * 10 : val;
+}
+
 function bestCalcToggle() {
   const box = document.getElementById('best-calc-box');
   const open = box.style.display !== 'none';
@@ -8935,10 +8955,10 @@ function bestCalcBereken() {
   const opp = pf(document.getElementById('best-calc-opp').value, 0);
   if (!vloer || !p || !opp) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul ondergrond, product en oppervlakte in.</div>'; return; }
 
-  const dikteMm = pf(document.getElementById('best-calc-dikte').value, 0);
+  const dikteMm = bestCalcGetDikteInMm();
   const reserve = pf(document.getElementById('best-calc-reserve').value, 0);
   const r = berekenHoeveelheid(p, vloer, opp, dikteMm, reserve);
-  if (r.isDikte && !dikteMm) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul de dikte in mm in voor ' + escapeHtml(p.naam) + '.</div>'; return; }
+  if (r.isDikte && !dikteMm) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul de dikte in voor ' + escapeHtml(p.naam) + '.</div>'; return; }
 
   res.innerHTML = `<div class="result-box" style="margin-top:10px">
       <div class="result-line"><span class="rl">Benodigd</span><span class="rv">${r.totkg} kg</span></div>
