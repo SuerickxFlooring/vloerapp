@@ -938,9 +938,19 @@ textarea.form-input{min-height:80px;resize:vertical}
               <input type="text" class="form-input" id="best-calc-dikte" placeholder="bv. 5" inputmode="decimal">
             </div>
           </div>
+          <div class="form-group" id="best-calc-verpakking-wrap" style="display:none">
+            <label class="form-label">Verpakking</label>
+            <select class="form-select" id="best-calc-verpakking">
+              <option value="">Standaard (per set)</option>
+              <option value="1000">Bigbag (1000 kg)</option>
+            </select>
+          </div>
           <div class="form-group">
-            <label class="form-label">Reserve <span style="font-weight:400;color:#aaa">(optioneel, bv. bij breuk/snijverlies)</span></label>
-            <input type="text" class="form-input" id="best-calc-reserve" placeholder="bv. 10 (%)" inputmode="decimal">
+            <label class="form-label">Reserve (%) <span style="font-weight:400;color:#aaa">(optioneel, bv. bij breuk/snijverlies)</span></label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="text" class="form-input" id="best-calc-reserve" placeholder="bv. 10" inputmode="decimal" style="flex:1">
+              <span style="font-weight:700;color:#888">%</span>
+            </div>
           </div>
           <button type="button" onclick="bestCalcBereken()" style="width:100%;padding:11px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">Bereken</button>
           <div id="best-calc-result"></div>
@@ -7794,8 +7804,11 @@ function showDetail(id) {
 // scherm hieronder en de mini-rekentool bij Bestelling doorgeven (zie
 // bestBereken()), zodat beide exact dezelfde cijfers geven. reservePct is
 // optioneel (enkel gebruikt bij Bestelling, niet bij het Berekening-scherm
-// zelf — dat toont het effectieve verbruik, geen besteladvies).
-function berekenHoeveelheid(p, vloer, opp, dikteMm, reservePct) {
+// zelf — dat toont het effectieve verbruik, geen besteladvies) en is altijd
+// een percentage. verpakkingKgOverride is enkel voor Bestelling: sommige
+// bulkproducten (Ucrete, mortel, egaline) kunnen ook in bigbag besteld
+// worden i.p.v. de standaard set — anders telt gewoon p.verpakking.
+function berekenHoeveelheid(p, vloer, opp, dikteMm, reservePct, verpakkingKgOverride) {
   const kgPerMm = (p.verbruikPerOndergrond && p.verbruikPerOndergrond[vloer] && p.verbruikPerOndergrond[vloer] > 0)
     ? p.verbruikPerOndergrond[vloer]
     : p.verbruikNorm;
@@ -7803,7 +7816,7 @@ function berekenHoeveelheid(p, vloer, opp, dikteMm, reservePct) {
   const isDikte = type === 'mortel' || type === 'egaline';
   const dikte = isDikte ? (dikteMm || 0) : 1;
   const kg = isDikte ? kgPerMm * (dikte || 1) : kgPerMm;
-  const verpakking = p.verpakking || 25;
+  const verpakking = verpakkingKgOverride || p.verpakking || 25;
   const totkg = Math.round(opp * kg * 100) / 100;
   const metReserveKg = reservePct ? Math.round(totkg * (1 + reservePct / 100) * 100) / 100 : totkg;
   const sets = Math.ceil(metReserveKg / verpakking);
@@ -8853,6 +8866,8 @@ function initBestelling() {
   document.getElementById('best-calc-dikte').value = '';
   document.getElementById('best-calc-dikte-wrap').style.display = 'none';
   setBestCalcDikteEenheid('mm');
+  document.getElementById('best-calc-verpakking-wrap').style.display = 'none';
+  document.getElementById('best-calc-verpakking').value = '';
   document.getElementById('best-calc-reserve').value = '';
   document.getElementById('best-calc-result').innerHTML = '';
   const mij = huidigeGebruiker();
@@ -8944,6 +8959,12 @@ function bestCalcProductGewijzigd() {
   const p = prods.find(x => x.id === parseInt(document.getElementById('best-calc-prod').value));
   const type = p ? (p.type || '').toLowerCase() : '';
   document.getElementById('best-calc-dikte-wrap').style.display = (type === 'mortel' || type === 'egaline') ? 'block' : 'none';
+  // Enkel bulk-/poedervormige producten (Ucrete, mortel, egaline) kunnen ook als bigbag
+  // (1000 kg) besteld worden i.p.v. de standaard set — een tweecomponentenhars (epoxy/PU)
+  // komt altijd in een vast gemengde set en kan dat niet.
+  const kanBigbag = type === 'ucrete' || type === 'mortel' || type === 'egaline';
+  document.getElementById('best-calc-verpakking-wrap').style.display = kanBigbag ? 'block' : 'none';
+  if (!kanBigbag) document.getElementById('best-calc-verpakking').value = '';
   document.getElementById('best-calc-result').innerHTML = '';
 }
 
@@ -8956,23 +8977,26 @@ function bestCalcBereken() {
   if (!vloer || !p || !opp) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul ondergrond, product en oppervlakte in.</div>'; return; }
 
   const dikteMm = bestCalcGetDikteInMm();
-  const reserve = pf(document.getElementById('best-calc-reserve').value, 0);
-  const r = berekenHoeveelheid(p, vloer, opp, dikteMm, reserve);
+  const reserve = pf(document.getElementById('best-calc-reserve').value, 0); // altijd een percentage
+  const bigbag = document.getElementById('best-calc-verpakking').value === '1000';
+  const r = berekenHoeveelheid(p, vloer, opp, dikteMm, reserve, bigbag ? 1000 : null);
   if (r.isDikte && !dikteMm) { res.innerHTML = '<div class="warn-box" style="margin-top:10px">⚠️ Vul de dikte in voor ' + escapeHtml(p.naam) + '.</div>'; return; }
 
+  const eenheidMv = bigbag ? (r.sets === 1 ? 'bigbag' : 'bigbags') : 'sets';
   res.innerHTML = `<div class="result-box" style="margin-top:10px">
       <div class="result-line"><span class="rl">Benodigd</span><span class="rv">${r.totkg} kg</span></div>
       ${reserve ? `<div class="result-line"><span class="rl">Incl. ${reserve}% reserve</span><span class="rv">${r.metReserveKg} kg</span></div>` : ''}
-      <div class="result-line"><span class="rl">Te bestellen (${r.verpakking} kg/set)</span><span class="rv">${r.sets} sets</span></div>
+      <div class="result-line"><span class="rl">Te bestellen (${r.verpakking} kg/${bigbag ? 'bigbag' : 'set'})</span><span class="rv">${r.sets} ${eenheidMv}</span></div>
     </div>
-    <button type="button" onclick="bestCalcVoegToe(${p.id},${r.sets})" style="width:100%;margin-top:8px;padding:11px;background:#3B6D11;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">📦 Toevoegen aan bestelling (${r.sets} sets ${escapeHtml(p.naam)})</button>`;
+    <button type="button" onclick="bestCalcVoegToe(${p.id},${r.sets},${bigbag ? 1 : 0})" style="width:100%;margin-top:8px;padding:11px;background:#3B6D11;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">📦 Toevoegen aan bestelling (${r.sets} ${eenheidMv} ${escapeHtml(p.naam)})</button>`;
 }
 
 // Vult de eerste nog lege productregel, of voegt anders een nieuwe toe —
 // zo blijft een al ingevulde regel (handmatig toegevoegd) altijd staan. Werkt met het
 // product-id (niet de naam als string) zodat een apostrof of aanhalingsteken in een
-// productnaam de onclick-markup nooit kan breken.
-function bestCalcVoegToe(prodId, sets) {
+// productnaam de onclick-markup nooit kan breken; bigbag is om dezelfde reden een 0/1-vlag
+// i.p.v. een tekst-eenheid.
+function bestCalcVoegToe(prodId, sets, bigbag) {
   const prods = appData.products.length ? appData.products : fallbackProducts;
   const p = prods.find(x => x.id === prodId);
   if (!p) return;
@@ -8980,11 +9004,12 @@ function bestCalcVoegToe(prodId, sets) {
   if (!rij) { bestVoegLijnToe(); rij = document.querySelector('#best-lijnen .best-lijn:last-child'); }
   rij.querySelector('.best-l-product').value = p.naam;
   rij.querySelector('.best-l-aantal').value = String(sets);
-  rij.querySelector('.best-l-eenheid').value = 'sets';
+  rij.querySelector('.best-l-eenheid').value = bigbag ? 'bigbag' : 'sets';
 
   // Klaarzetten voor een eventueel volgend product, resultaat alvast wissen.
   document.getElementById('best-calc-opp').value = '';
   document.getElementById('best-calc-dikte').value = '';
+  document.getElementById('best-calc-verpakking').value = '';
   document.getElementById('best-calc-result').innerHTML = '<div class="ok-box">✓ Toegevoegd aan de bestelling hieronder.</div>';
 }
 
