@@ -12517,21 +12517,47 @@ let lmraValidatiePoging = false;
 
 // ── BEWIJSVRAAG VAN DE DAG ───────────────────────────────────
 // Ploegbazen tikken uit gewoonte blind "OK" bij elke vraag. Daarom wijzen we
-// elke dag 2 vragen aan (op basis van de datum, dus voor iedereen dezelfde dag
-// hetzelfde) waarbij een foto of korte toelichting verplicht is — dat dwingt
-// om de situatie echt te bekijken i.p.v. op routine te antwoorden.
+// elke dag 1 vraag aan (op basis van de datum, dus voor iedereen dezelfde dag
+// dezelfde vraag) waarbij een foto of korte toelichting verplicht is — dat
+// dwingt om de situatie echt te bekijken i.p.v. op routine te antwoorden.
+// Is die vraag niet van toepassing (N.v.t.), dan is er uiteraard niets te
+// bewijzen of te fotograferen.
 function lmraBewijsIndexen() {
   const datumStr = document.getElementById('lmra-datum')?.value || docVandaag();
   let hash = 0;
   for (let i = 0; i < datumStr.length; i++) hash = (hash * 31 + datumStr.charCodeAt(i)) >>> 0;
-  const n = LMRA_VRAGEN.length;
-  const i1 = hash % n;
-  let i2 = Math.floor(hash / n) % n;
-  if (i2 === i1) i2 = (i2 + 1) % n;
-  return [i1, i2];
+  return [hash % LMRA_VRAGEN.length];
 }
 function lmraBewijsCompleet(i) {
+  if (lmraAntwoorden[i] === 'nvt') return true;
   return !!((lmraOpmerkingenPerVraag[i] || '').trim() || (lmraBewijsFotos[i] && lmraBewijsFotos[i].url));
+}
+
+// ── VOLGORDE DOOR ELKAAR ─────────────────────────────────────
+// Om te vermijden dat men de vragen op routine/vanbuiten afwerkt, staan ze niet
+// altijd in dezelfde volgorde. De volgorde verandert per week (niet per dag, zodat
+// kantoor dagen binnen dezelfde week nog kan vergelijken) maar is voor iedereen
+// die week gelijk; elke vraag toont wel steeds haar eigen vast nummer.
+function lmraMulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function lmraVraagVolgorde() {
+  const datumStr = document.getElementById('lmra-datum')?.value || docVandaag();
+  const d = new Date(datumStr + 'T00:00:00');
+  const jaar = isNaN(d) ? 2000 : d.getFullYear();
+  const week = isNaN(d) ? 0 : Math.floor((d - new Date(jaar, 0, 1)) / 6048e5);
+  const rand = lmraMulberry32(jaar * 100 + week);
+  const idx = LMRA_VRAGEN.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx;
 }
 function lmraValideerVragen() {
   const onbeantwoordIdx = LMRA_VRAGEN.findIndex((_, i) => !lmraAntwoorden[i]);
@@ -12658,10 +12684,13 @@ function renderLmraVragen() {
   const wrap = document.getElementById('lmra-vragen-lijst');
   if (!wrap) return;
   const bewijsIdx = lmraBewijsIndexen();
-  wrap.innerHTML = LMRA_VRAGEN.map((vraag, i) => {
+  wrap.innerHTML = lmraVraagVolgorde().map((i) => {
+    const vraag = LMRA_VRAGEN[i];
     const isBewijs = bewijsIdx.includes(i);
+    const isNvt = lmraAntwoorden[i] === 'nvt';
+    const bewijsVerplicht = isBewijs && !isNvt;
     const onbeantwoord = lmraValidatiePoging && !lmraAntwoorden[i];
-    const bewijsOntbreekt = lmraValidatiePoging && isBewijs && !lmraBewijsCompleet(i);
+    const bewijsOntbreekt = lmraValidatiePoging && bewijsVerplicht && !lmraBewijsCompleet(i);
     const foto = lmraBewijsFotos[i];
     return `
     <div id="lmra-vraag-${i}" style="padding:10px 0;border-bottom:1px solid #f0f2f8${(onbeantwoord||bewijsOntbreekt) ? ';background:#FDECEA;margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:8px' : ''}">
@@ -12673,11 +12702,11 @@ function renderLmraVragen() {
         `).join('')}
       </div>
       ${onbeantwoord ? '<div style="color:#A32D2D;font-size:11.5px;margin-top:6px">Kies een antwoord.</div>' : ''}
-      <input type="text" class="form-input" placeholder="${isBewijs ? 'Korte toelichting (verplicht, of voeg een foto toe)' : 'Opmerking bij deze vraag (optioneel)'}"
+      <input type="text" class="form-input" placeholder="${bewijsVerplicht ? 'Korte toelichting (verplicht, of voeg een foto toe)' : 'Opmerking bij deze vraag (optioneel)'}"
         value="${escapeHtml(lmraOpmerkingenPerVraag[i]||'')}"
         oninput="lmraOpmerkingenPerVraag[${i}]=this.value"
         style="margin-top:8px;font-size:12.5px;padding:7px 10px">
-      ${isBewijs ? `
+      ${bewijsVerplicht ? `
         <div style="margin-top:8px">
           ${foto && foto.url ? `
             <div style="position:relative;display:inline-block">
@@ -12686,7 +12715,7 @@ function renderLmraVragen() {
             </div>` : foto && foto.bezig ? `<span style="font-size:12px;color:#888">⏳ Foto wordt opgeslagen...</span>` : `
             <button type="button" onclick="lmraBewijsFotoKiezen(${i})" style="background:#fff;color:#3547C8;border:1px dashed #3547C8;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">📷 Foto toevoegen</button>`}
           ${bewijsOntbreekt ? '<div style="color:#A32D2D;font-size:11.5px;margin-top:6px">Voeg een foto toe of vul de toelichting in.</div>' : ''}
-        </div>` : ''}
+        </div>` : (isBewijs && isNvt ? '<div style="color:#999;font-size:11.5px;margin-top:6px">Niet van toepassing — geen foto nodig.</div>' : '')}
     </div>`;
   }).join('');
 }
@@ -12826,7 +12855,8 @@ const CHANGELOG_VA = [
   ]},
   { version:8, datum:'3 december 2026', items:[
     {icon:"✅", titel:"LMRA: elke vraag verplicht", tekst:"Elke controlevraag moet nu echt beantwoord zijn voor je verder kan — ontbreekt er eentje, dan springt de app er automatisch naartoe."},
-    {icon:"🔍", titel:"Bewijsvraag van de dag", tekst:"Elke dag wijst de app 2 vragen aan waarbij een foto of korte toelichting verplicht is, zodat je echt even gaat kijken in plaats van automatisch OK te tikken."},
+    {icon:"🔍", titel:"Bewijsvraag van de dag", tekst:"Elke dag wijst de app 1 vraag aan waarbij een foto of korte toelichting verplicht is (tenzij je N.v.t. kiest), zodat je echt even gaat kijken in plaats van automatisch OK te tikken."},
+    {icon:"🔀", titel:"Vragen soms in andere volgorde", tekst:"De volgorde van de controlevragen wisselt per week, zodat je ze niet op routine kan afwerken. Elke vraag houdt wel haar eigen nummer."},
   ]},
 ];
 
