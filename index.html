@@ -7899,6 +7899,17 @@ async function initStartwerf() {
   sel.innerHTML = '<option value="">Kies werf...</option>' +
     projs.map(p => `<option value="${p.id}">${escapeHtml(p.werfnaam || '')} (${escapeHtml(p.projectnummer || '')})</option>`).join('');
   sel.disabled = false;
+  // Eigen werf van vandaag (Planning) voorselecteren — zelfde gemak als
+  // Projectinfo (vulDocZoekMetMijnWerf) i.p.v. enkel de "er is maar 1 actief
+  // project"-gok hieronder, die een ingelogde ploegbaas niets aangaat zodra
+  // er meerdere werven tegelijk lopen.
+  const mij = huidigeGebruiker();
+  const mijnWerven = mij ? await mijnWervenVandaag(mij) : [];
+  const mijnMatch = mijnWerven.length
+    ? projs.find(p => tekstOverlap(mijnWerven[0], p.projectnummer || '') || tekstOverlap(mijnWerven[0], p.werfnaam || ''))
+    : null;
+  if (mijnMatch) { sel.value = mijnMatch.id; swProjectGekozen(); return; }
+
   const actiefProjs = projs.filter(isDocActief);
   if (actiefProjs.length === 1) { sel.value = actiefProjs[0].id; swProjectGekozen(); }
 }
@@ -13214,7 +13225,7 @@ const CHANGELOG_VA = [
     {icon:"🔢", titel:"Bestelling doorgeven: via oppervlakte berekenen", tekst:"Bij Bestelling doorgeven staat nu ook \"Via oppervlakte berekenen\": kies ondergrond, product en m², vul eventueel een reserve % in, en voeg het berekende aantal sets rechtstreeks toe aan je bestelling."},
   ]},
   { version:11, datum:'4 december 2026', items:[
-    {icon:"🚀", titel:"Nieuw: Start werf", tekst:"Kies bij \"Start werf\" de werf. Bij Voorbereiding (dag ervoor) zie je meteen welke documenten er al zijn (TRA, VGM, WMS, offerte, ...) en welke producten gebruikt worden — automatisch herkend uit het calculatiebestand, met één tik door naar de volledige productfiche. Bij Dag zelf spring je snel naar LMRA, Startwerkbespreking of Dagregistratie."},
+    {icon:"🚀", titel:"Nieuw: Start werf", tekst:"Kies bij \"Start werf\" de werf — staat er volgens de Planning een werf voor jou klaar vandaag, dan staat die al ingevuld. Bij Voorbereiding (dag ervoor) zie je meteen welke documenten er al zijn (TRA, VGM, WMS, offerte, ...) en welke producten gebruikt worden — automatisch herkend uit het calculatiebestand, met één tik door naar de volledige productfiche. Bij Dag zelf spring je snel naar LMRA, Startwerkbespreking of Dagregistratie."},
   ]},
 ];
 
