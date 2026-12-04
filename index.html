@@ -1450,7 +1450,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- ══ PRODUCTEN ═══════════════════════════════════════════ -->
 <div class="screen" id="s-producten">
   <div class="topbar">
-    <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
+    <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Producten</div>
     <span class="topbar-icon">📦</span>
   </div>
@@ -1489,7 +1489,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- ══ PRODUCT DETAIL ══════════════════════════════════════ -->
 <div class="screen" id="s-proddetail">
   <div class="topbar">
-    <button class="btn-back" onclick="go('s-producten')" aria-label="Terug">←</button>
+    <button class="btn-back" onclick="terugVanStartwerf('s-producten')" aria-label="Terug">←</button>
     <div class="topbar-title" id="detail-title">Product</div>
   </div>
   <div class="scroll-area"><div class="detail-pad" id="detail-body"></div></div>
@@ -1533,7 +1533,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 
         <div style="font-weight:700;font-size:13px;color:#555;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em">Documenten</div>
         <div id="sw-docs-pillen" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
-        <div style="font-size:12px;color:#888;margin-bottom:10px">Volledige documenten (TRA, VGM, WMS, offerte, ...) vind je bij <a href="#" onclick="go('s-documenten');return false" style="color:#3547C8;font-weight:600">Projectinfo</a>.</div>
+        <div style="font-size:12px;color:#888;margin-bottom:10px">Volledige documenten (TRA, VGM, WMS, offerte, ...) vind je bij <a href="#" onclick="vanuitStartwerf('s-documenten');return false" style="color:#3547C8;font-weight:600">Projectinfo</a>.</div>
 
         <div style="font-weight:700;font-size:13px;color:#555;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em">📦 Producten op deze werf</div>
         <div style="font-size:12.5px;color:#888;margin-bottom:10px">Automatisch herkend uit het calculatiebestand van deze werf — tik op een product voor de volledige fiche (mengverhouding, droogtijd, aandachtspunten, stappenplan).</div>
@@ -1542,9 +1542,9 @@ textarea.form-input{min-height:80px;resize:vertical}
 
       <div id="sw-acties-sectie" style="display:none;margin-top:26px">
         <div style="font-weight:700;font-size:13px;color:#A32D2D;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">🚀 Dag zelf</div>
-        <button type="button" onclick="go('s-lmra')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">🦺 LMRA invullen</button>
-        <button type="button" onclick="go('s-startwerk-kies')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">📅 Startwerkbespreking invullen</button>
-        <button type="button" onclick="go('s-registratie')" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">📋 Dagregistratie invullen</button>
+        <button type="button" onclick="vanuitStartwerf('s-lmra')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">🦺 LMRA invullen</button>
+        <button type="button" onclick="vanuitStartwerf('s-startwerk-kies')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">📅 Startwerkbespreking invullen</button>
+        <button type="button" onclick="vanuitStartwerf('s-registratie')" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">📋 Dagregistratie invullen</button>
       </div>
     </div>
   </div>
@@ -1638,7 +1638,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- ══ DAGREGISTRATIE ══════════════════════════════════════ -->
 <div class="screen" id="s-registratie">
   <div class="topbar">
-    <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
+    <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Dagregistratie</div>
     <span class="topbar-icon">📋</span>
   </div>
@@ -3403,7 +3403,7 @@ textarea.form-input{min-height:80px;resize:vertical}
      enkel via de dashboardtaak bij projectopstart) ══ -->
 <div class="screen" id="s-startwerk-kies">
   <div class="topbar">
-    <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
+    <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">📅 Startwerkbespreking</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
@@ -3436,7 +3436,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- ══ LMRA — Laatste Minuut RisicoAnalyse (elke ochtend, per project) ══ -->
 <div class="screen" id="s-lmra">
   <div class="topbar">
-    <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
+    <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">🦺 LMRA</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
@@ -4717,7 +4717,7 @@ function docTerugNaarLijst() {
     document.getElementById('doc-stap-lijst').style.display = 'flex';
     document.getElementById('doc-topbar-title').textContent = 'Projectinformatie';
   } else {
-    go('s-home');
+    terugVanStartwerf('s-home');
   }
 }
 
@@ -5847,11 +5847,25 @@ function go(id) {
   if (id === 's-registratie' || id === 's-regiebon' || id === 's-aanrijding' || id === 's-swb-invullen' || id === 's-lmra' || id === 's-levering') { primeGpsSilently(); updateCopyPrevButtons(); }
   if (id === 's-registratie') regEnterScherm();
   if (id === 's-login') renderLoginLijst();
-  if (id === 's-home') { updateHomeHeaderVoorGebruiker(); laadMijnDashboard(); }
+  if (id === 's-home') { updateHomeHeaderVoorGebruiker(); laadMijnDashboard(); startwerfTerugActief = false; }
   // Gepauzeerd toestel of gepauzeerde ploegbaas: alleen de veiligheidsformulieren blijven vrij
   if (toegangGeweigerd()) {
     if (toegangStaat.veiligheid_ok && VEILIGHEIDS_SCHERMEN.includes(id)) verbergToegangScherm(); else toonToegangScherm();
   }
+}
+
+// Onthoudt of het volgende scherm geopend werd vanuit "Start werf", zodat de
+// terugknop daar ook naar Start werf terugkeert i.p.v. naar het scherm z'n
+// eigen standaard-ouder (zelfde lichte patroon als swbKiesActief/woKiesActief
+// hierboven, enkel gericht op Start werf als mogelijke herkomst).
+let startwerfTerugActief = false;
+function vanuitStartwerf(doelScherm) {
+  startwerfTerugActief = true;
+  go(doelScherm);
+}
+function terugVanStartwerf(standaardScherm) {
+  if (startwerfTerugActief) { startwerfTerugActief = false; go('s-startwerf'); return; }
+  go(standaardScherm);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -7931,16 +7945,16 @@ async function swProjectGekozen() {
   try {
     const { data: posten } = await client.rpc('app_meetstaatposten', { p: { project_id: String(projId) } });
     if (!posten || !posten.length) {
-      prodLijst.innerHTML = `<div style="background:#FFF8EC;border:1px solid #F3D9A6;border-radius:10px;padding:12px 14px;color:#8A6116;font-size:13px">Nog geen calculatiebestand gekoppeld aan deze werf — vraag kantoor dit toe te voegen, of <a href="#" onclick="go('s-producten');return false" style="color:#8A6116;font-weight:700">zoek het product hier handmatig op</a>.</div>`;
+      prodLijst.innerHTML = `<div style="background:#FFF8EC;border:1px solid #F3D9A6;border-radius:10px;padding:12px 14px;color:#8A6116;font-size:13px">Nog geen calculatiebestand gekoppeld aan deze werf — vraag kantoor dit toe te voegen, of <a href="#" onclick="vanuitStartwerf('s-producten');return false" style="color:#8A6116;font-weight:700">zoek het product hier handmatig op</a>.</div>`;
       return;
     }
     const gevonden = swVindProductenInMeetstaat(posten);
     if (!gevonden.length) {
-      prodLijst.innerHTML = `<div style="background:#FFF8EC;border:1px solid #F3D9A6;border-radius:10px;padding:12px 14px;color:#8A6116;font-size:13px">Geen producten uit de catalogus herkend in het calculatiebestand — <a href="#" onclick="go('s-producten');return false" style="color:#8A6116;font-weight:700">zoek het product hier handmatig op</a>.</div>`;
+      prodLijst.innerHTML = `<div style="background:#FFF8EC;border:1px solid #F3D9A6;border-radius:10px;padding:12px 14px;color:#8A6116;font-size:13px">Geen producten uit de catalogus herkend in het calculatiebestand — <a href="#" onclick="vanuitStartwerf('s-producten');return false" style="color:#8A6116;font-weight:700">zoek het product hier handmatig op</a>.</div>`;
       return;
     }
     prodLijst.innerHTML = gevonden.map(p => `
-      <div class="prod-card" onclick="showDetail(${p.id})">
+      <div class="prod-card" onclick="startwerfTerugActief=true;showDetail(${p.id})">
         <div class="prod-card-top">
           <div class="prod-name">${escapeHtml(p.naam)}</div>
           <div class="badge badge-${(p.type || '').toLowerCase().trim() === 'andere' ? 'overige' : p.type}">${(p.type || '').toUpperCase()}</div>
