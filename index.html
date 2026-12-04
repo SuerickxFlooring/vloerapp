@@ -601,6 +601,11 @@ textarea.form-input{min-height:80px;resize:vertical}
     <span class="s-icon">🏠</span> Home
   </div>
 
+  <div class="sidebar-section-lbl">🚀 Nieuwe werf</div>
+  <div class="sidebar-nav-item" id="snav-startwerf" onclick="goDesktop('s-startwerf')">
+    <span class="s-icon">🚀</span> Start werf
+  </div>
+
   <div class="sidebar-section-lbl">🔵 Elke dag</div>
   <div class="sidebar-nav-item" id="snav-lmra" onclick="goDesktop('s-lmra')">
     <span class="s-icon">🦺</span> LMRA
@@ -747,6 +752,9 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div id="weather-desc" style="font-size:12px;color:#888;margin-top:8px;text-align:center"></div>
     </div>
     <div class="menu-grid">
+      <div class="menu-section-lbl">🚀 Nieuwe werf</div>
+      <button class="menu-btn" onclick="go('s-startwerf')"><div class="ico">🚀</div><div class="lbl">Start werf</div><div class="sub">Producten & voorbereiding</div></button>
+
       <div class="menu-section-lbl">🔵 Elke dag</div>
       <button class="menu-btn" onclick="go('s-lmra')"><div class="ico">🦺</div><div class="lbl">LMRA</div><div class="sub">Dagelijkse risicoanalyse</div></button>
       <button class="menu-btn" onclick="go('s-registratie')"><div class="ico">📋</div><div class="lbl">Dagregistratie</div><div class="sub">Uren & materiaal</div></button>
@@ -1498,6 +1506,41 @@ textarea.form-input{min-height:80px;resize:vertical}
     <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
     <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
     <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+  </div>
+</div>
+
+<!-- ══ START WERF — werf kiezen, producten uit het calculatiebestand van die
+     werf (automatisch herkend), en snelle links naar LMRA/Startwerkbespreking/
+     Dagregistratie. Geen bottom-nav, zoals Startwerkbespreking/Werfoplevering. ══ -->
+<div class="screen" id="s-startwerf">
+  <div class="topbar">
+    <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
+    <div class="topbar-title">🚀 Start werf</div>
+  </div>
+  <div class="scroll-area" style="padding-top:64px">
+    <div class="form-pad">
+      <div style="font-size:13px;color:#666;margin-bottom:14px;line-height:1.5">Kies de werf om de gebruikte producten op te zoeken (automatisch herkend uit het calculatiebestand) en snel naar LMRA, Startwerkbespreking of Dagregistratie te springen.</div>
+
+      <div class="form-group">
+        <label class="form-label">Werf</label>
+        <select class="form-select" id="sw-project" onchange="swProjectGekozen()">
+          <option value="">Kies werf...</option>
+        </select>
+      </div>
+
+      <div id="sw-producten-sectie" style="display:none">
+        <div style="font-weight:700;font-size:13px;color:#555;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em">📦 Producten op deze werf</div>
+        <div style="font-size:12.5px;color:#888;margin-bottom:10px">Automatisch herkend uit het calculatiebestand van deze werf — tik op een product voor de volledige fiche (mengverhouding, droogtijd, aandachtspunten, stappenplan).</div>
+        <div id="sw-producten-lijst"></div>
+      </div>
+
+      <div id="sw-acties-sectie" style="display:none;margin-top:26px">
+        <div style="font-weight:700;font-size:13px;color:#555;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">Volgende stappen</div>
+        <button type="button" onclick="go('s-lmra')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">🦺 LMRA invullen</button>
+        <button type="button" onclick="go('s-startwerk-kies')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">📅 Startwerkbespreking invullen</button>
+        <button type="button" onclick="go('s-registratie')" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">📋 Dagregistratie invullen</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -5729,6 +5772,7 @@ function goDesktop(id) {
                's-retour':'snav-retour',
                's-bestelling':'snav-bestelling',
                's-herstelling':'snav-herstelling',
+               's-startwerf':'snav-startwerf',
                's-startwerk-kies':'snav-startwerk-kies',
                's-werfoplevering-kies':'snav-werfoplevering-kies'};
   const active = document.getElementById(map[id]);
@@ -5793,6 +5837,7 @@ function go(id) {
   if (id === 's-retour') initRetour();
   if (id === 's-bestelling') initBestelling();
   if (id === 's-herstelling') initHerstelling();
+  if (id === 's-startwerf') initStartwerf();
   if (id === 's-registratie' || id === 's-regiebon' || id === 's-aanrijding' || id === 's-swb-invullen' || id === 's-lmra' || id === 's-levering') { primeGpsSilently(); updateCopyPrevButtons(); }
   if (id === 's-registratie') regEnterScherm();
   if (id === 's-login') renderLoginLijst();
@@ -7795,6 +7840,91 @@ function showDetail(id) {
     ${docsHtml}
   `;
   go('s-proddetail');
+}
+
+// ═══════════════════════════════════════════════════════════
+// START WERF — werf kiezen, producten automatisch herkennen uit het
+// calculatiebestand (cockpit_meetstaatposten, via app_meetstaatposten) i.p.v.
+// kantoor dit manueel te laten koppelen, en snelle links naar de dag-zelf-
+// stappen. De omschrijving van een meetstaatpost ("Aanbrengen van Sika
+// Ucrete UL...") bevat vrijwel altijd de productnaam — genoeg om er simpele
+// substring-matching op los te laten na normalisatie (geen AI/parsing nodig).
+// ═══════════════════════════════════════════════════════════
+function swNormaliseer(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+// Elk catalogusproduct waarvan de (genormaliseerde) naam voorkomt in minstens
+// één meetstaatpost-omschrijving van deze werf — kortere namen (<4 tekens
+// genormaliseerd) worden overgeslagen om toevallige deelmatches te vermijden.
+function swVindProductenInMeetstaat(posten) {
+  const prods = appData.products.length ? appData.products : fallbackProducts;
+  const teksten = (posten || []).map(p => swNormaliseer(p.omschrijving));
+  const gevonden = [];
+  prods.forEach(p => {
+    const naam = swNormaliseer(p.naam);
+    if (naam.length >= 4 && teksten.some(t => t.includes(naam))) gevonden.push(p);
+  });
+  return gevonden;
+}
+
+async function initStartwerf() {
+  const sel = document.getElementById('sw-project');
+  sel.innerHTML = '<option value="">⏳ Werven laden...</option>';
+  sel.disabled = true;
+  document.getElementById('sw-producten-sectie').style.display = 'none';
+  document.getElementById('sw-acties-sectie').style.display = 'none';
+  const client = initSbCockpit();
+  let projs = [];
+  if (client) {
+    try {
+      const { data } = await client.rpc('app_werven', { p: {} });
+      projs = (data || []).filter(p => !p.gearchiveerd);
+    } catch (e) { console.warn('[Start werf] Werven laden mislukt:', e.message); }
+  }
+  swProjecten = projs;
+  sel.innerHTML = '<option value="">Kies werf...</option>' +
+    projs.map(p => `<option value="${p.id}">${escapeHtml(p.werfnaam || '')} (${escapeHtml(p.projectnummer || '')})</option>`).join('');
+  sel.disabled = false;
+  const actiefProjs = projs.filter(isDocActief);
+  if (actiefProjs.length === 1) { sel.value = actiefProjs[0].id; swProjectGekozen(); }
+}
+
+let swProjecten = [];
+
+async function swProjectGekozen() {
+  const projId = document.getElementById('sw-project').value;
+  const prodSectie = document.getElementById('sw-producten-sectie');
+  const prodLijst = document.getElementById('sw-producten-lijst');
+  document.getElementById('sw-acties-sectie').style.display = projId ? 'block' : 'none';
+  if (!projId) { prodSectie.style.display = 'none'; return; }
+
+  prodSectie.style.display = 'block';
+  prodLijst.innerHTML = '<div style="color:#aaa;font-size:13px;padding:6px 0">Calculatiebestand doorzoeken...</div>';
+  const client = initSbCockpit();
+  if (!client) { prodLijst.innerHTML = '<div style="color:#A32D2D;font-size:13px">Geen verbinding met de server.</div>'; return; }
+  try {
+    const { data: posten } = await client.rpc('app_meetstaatposten', { p: { project_id: String(projId) } });
+    if (!posten || !posten.length) {
+      prodLijst.innerHTML = `<div style="background:#FFF8EC;border:1px solid #F3D9A6;border-radius:10px;padding:12px 14px;color:#8A6116;font-size:13px">Nog geen calculatiebestand gekoppeld aan deze werf — vraag kantoor dit toe te voegen, of <a href="#" onclick="go('s-producten');return false" style="color:#8A6116;font-weight:700">zoek het product hier handmatig op</a>.</div>`;
+      return;
+    }
+    const gevonden = swVindProductenInMeetstaat(posten);
+    if (!gevonden.length) {
+      prodLijst.innerHTML = `<div style="background:#FFF8EC;border:1px solid #F3D9A6;border-radius:10px;padding:12px 14px;color:#8A6116;font-size:13px">Geen producten uit de catalogus herkend in het calculatiebestand — <a href="#" onclick="go('s-producten');return false" style="color:#8A6116;font-weight:700">zoek het product hier handmatig op</a>.</div>`;
+      return;
+    }
+    prodLijst.innerHTML = gevonden.map(p => `
+      <div class="prod-card" onclick="showDetail(${p.id})">
+        <div class="prod-card-top">
+          <div class="prod-name">${escapeHtml(p.naam)}</div>
+          <div class="badge badge-${(p.type || '').toLowerCase().trim() === 'andere' ? 'overige' : p.type}">${(p.type || '').toUpperCase()}</div>
+        </div>
+        <div class="prod-sub">${escapeHtml(p.toepassing || '')}</div>
+      </div>`).join('');
+  } catch (e) {
+    prodLijst.innerHTML = '<div style="color:#A32D2D;font-size:13px">Calculatiebestand laden mislukt: ' + escapeHtml(e.message) + '</div>';
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -13068,6 +13198,9 @@ const CHANGELOG_VA = [
   ]},
   { version:10, datum:'3 december 2026', items:[
     {icon:"🔢", titel:"Bestelling doorgeven: via oppervlakte berekenen", tekst:"Bij Bestelling doorgeven staat nu ook \"Via oppervlakte berekenen\": kies ondergrond, product en m², vul eventueel een reserve % in, en voeg het berekende aantal sets rechtstreeks toe aan je bestelling."},
+  ]},
+  { version:11, datum:'4 december 2026', items:[
+    {icon:"🚀", titel:"Nieuw: Start werf", tekst:"Kies bij \"Start werf\" de werf en zie meteen welke producten daar gebruikt worden — automatisch herkend uit het calculatiebestand, met één tik door naar de volledige productfiche. Daarna snel door naar LMRA, Startwerkbespreking of Dagregistratie."},
   ]},
 ];
 
