@@ -1528,14 +1528,20 @@ textarea.form-input{min-height:80px;resize:vertical}
         </select>
       </div>
 
-      <div id="sw-producten-sectie" style="display:none">
+      <div id="sw-voorbereiding-sectie" style="display:none">
+        <div style="font-weight:700;font-size:13px;color:#3547C8;margin:22px 0 4px;text-transform:uppercase;letter-spacing:.04em">📅 Voorbereiding — dag ervoor</div>
+
+        <div style="font-weight:700;font-size:13px;color:#555;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em">Documenten</div>
+        <div id="sw-docs-pillen" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
+        <div style="font-size:12px;color:#888;margin-bottom:10px">Volledige documenten (TRA, VGM, WMS, offerte, ...) vind je bij <a href="#" onclick="go('s-documenten');return false" style="color:#3547C8;font-weight:600">Projectinfo</a>.</div>
+
         <div style="font-weight:700;font-size:13px;color:#555;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em">📦 Producten op deze werf</div>
         <div style="font-size:12.5px;color:#888;margin-bottom:10px">Automatisch herkend uit het calculatiebestand van deze werf — tik op een product voor de volledige fiche (mengverhouding, droogtijd, aandachtspunten, stappenplan).</div>
         <div id="sw-producten-lijst"></div>
       </div>
 
       <div id="sw-acties-sectie" style="display:none;margin-top:26px">
-        <div style="font-weight:700;font-size:13px;color:#555;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">Volgende stappen</div>
+        <div style="font-weight:700;font-size:13px;color:#A32D2D;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">🚀 Dag zelf</div>
         <button type="button" onclick="go('s-lmra')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">🦺 LMRA invullen</button>
         <button type="button" onclick="go('s-startwerk-kies')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">📅 Startwerkbespreking invullen</button>
         <button type="button" onclick="go('s-registratie')" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">📋 Dagregistratie invullen</button>
@@ -7872,14 +7878,21 @@ async function initStartwerf() {
   const sel = document.getElementById('sw-project');
   sel.innerHTML = '<option value="">⏳ Werven laden...</option>';
   sel.disabled = true;
-  document.getElementById('sw-producten-sectie').style.display = 'none';
+  document.getElementById('sw-voorbereiding-sectie').style.display = 'none';
   document.getElementById('sw-acties-sectie').style.display = 'none';
   const client = initSbCockpit();
   let projs = [];
   if (client) {
     try {
-      const { data } = await client.rpc('app_werven', { p: {} });
-      projs = (data || []).filter(p => !p.gearchiveerd);
+      // Bijlagen-index meteen meeladen (zelfde bron als Projectinfo, zie
+      // bijlagenPillenVoorProject) zodat de documentpillen hieronder meteen
+      // klaarstaan zonder een aparte wachttijd bij het kiezen van een werf.
+      const [projRes, bijlRes] = await Promise.all([
+        client.rpc('app_werven', { p: {} }),
+        client.rpc('app_bijlagen_index', { p: {} }),
+      ]);
+      projs = (projRes.data || []).filter(p => !p.gearchiveerd);
+      docState.bijlagen = bijlRes.data || [];
     } catch (e) { console.warn('[Start werf] Werven laden mislukt:', e.message); }
   }
   swProjecten = projs;
@@ -7894,12 +7907,13 @@ let swProjecten = [];
 
 async function swProjectGekozen() {
   const projId = document.getElementById('sw-project').value;
-  const prodSectie = document.getElementById('sw-producten-sectie');
+  const voorbereidingSectie = document.getElementById('sw-voorbereiding-sectie');
   const prodLijst = document.getElementById('sw-producten-lijst');
   document.getElementById('sw-acties-sectie').style.display = projId ? 'block' : 'none';
-  if (!projId) { prodSectie.style.display = 'none'; return; }
+  if (!projId) { voorbereidingSectie.style.display = 'none'; return; }
 
-  prodSectie.style.display = 'block';
+  voorbereidingSectie.style.display = 'block';
+  document.getElementById('sw-docs-pillen').innerHTML = bijlagenPillenVoorProject(parseInt(projId, 10));
   prodLijst.innerHTML = '<div style="color:#aaa;font-size:13px;padding:6px 0">Calculatiebestand doorzoeken...</div>';
   const client = initSbCockpit();
   if (!client) { prodLijst.innerHTML = '<div style="color:#A32D2D;font-size:13px">Geen verbinding met de server.</div>'; return; }
@@ -13200,7 +13214,7 @@ const CHANGELOG_VA = [
     {icon:"🔢", titel:"Bestelling doorgeven: via oppervlakte berekenen", tekst:"Bij Bestelling doorgeven staat nu ook \"Via oppervlakte berekenen\": kies ondergrond, product en m², vul eventueel een reserve % in, en voeg het berekende aantal sets rechtstreeks toe aan je bestelling."},
   ]},
   { version:11, datum:'4 december 2026', items:[
-    {icon:"🚀", titel:"Nieuw: Start werf", tekst:"Kies bij \"Start werf\" de werf en zie meteen welke producten daar gebruikt worden — automatisch herkend uit het calculatiebestand, met één tik door naar de volledige productfiche. Daarna snel door naar LMRA, Startwerkbespreking of Dagregistratie."},
+    {icon:"🚀", titel:"Nieuw: Start werf", tekst:"Kies bij \"Start werf\" de werf. Bij Voorbereiding (dag ervoor) zie je meteen welke documenten er al zijn (TRA, VGM, WMS, offerte, ...) en welke producten gebruikt worden — automatisch herkend uit het calculatiebestand, met één tik door naar de volledige productfiche. Bij Dag zelf spring je snel naar LMRA, Startwerkbespreking of Dagregistratie."},
   ]},
 ];
 
