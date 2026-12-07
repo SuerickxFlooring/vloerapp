@@ -1743,7 +1743,8 @@ textarea.form-input{min-height:80px;resize:vertical}
         <div id="r-meetstaat-wrap"></div>
         <div class="form-group" id="r-omschrijving-wrap">
           <label class="form-label">Omschrijving van de werken</label>
-          <textarea class="form-input" id="r-omschrijving" rows="2" placeholder="bv. slijpen en egaline aanbrengen in hal 2..."></textarea>
+          <textarea class="form-input" id="r-omschrijving" rows="2" placeholder="bv. slijpen en egaline aanbrengen in hal 2..." oninput="regMeetstaatSuggestieUitTekst()"></textarea>
+          <div id="r-meetstaat-suggestie"></div>
         </div>
         <div class="step-nav-row">
           <button class="btn-primary" onclick="regGoToStep(2)">Volgende →</button>
@@ -6417,9 +6418,51 @@ function regMeetstaatVrijInvoeren() {
   regMeetstaatVrijeInvoer = true;
   regMeetstaatGeselecteerd = new Set();
   renderMeetstaatPicker();
+  const suggestieEl = document.getElementById('r-meetstaat-suggestie');
+  if (suggestieEl) suggestieEl.innerHTML = '';
 }
 function regMeetstaatTerugNaarLijst() {
   regMeetstaatVrijeInvoer = false;
+  renderMeetstaatPicker();
+}
+
+// ── Live suggestie bij "zelf invoeren" ───────────────────────────────────
+// Koos de ploegbaas "zelf invoeren" terwijl er wél al bekende meetstaatposten
+// zijn (bv. uit gewoonte, of omdat de juiste post snel niet opviel in de
+// lijst), dan gaat de structurele koppeling met kantoor verloren — enkel
+// vrije tekst blijft over. Terwijl hij tikt, tonen we daarom een gok op basis
+// van dezelfde bigram-vergelijking als de Start-werf-herkenning, zodat hij
+// in 1 tik alsnog de juiste bekende post kan kiezen i.p.v. dat kantoor of
+// wijzelf dit achteraf moeten raden.
+function regMeetstaatBigramScore(a, b) {
+  a = swNormaliseer(a); b = swNormaliseer(b);
+  if (!a || !b) return 0;
+  if (a.length < 2 || b.length < 2) return (a.includes(b) || b.includes(a)) ? 0.5 : 0;
+  const bigr = s => { const m = {}; for (let i = 0; i < s.length - 1; i++) { const bg = s.substr(i, 2); m[bg] = (m[bg] || 0) + 1; } return m; };
+  const ma = bigr(a), mb = bigr(b);
+  let overlap = 0;
+  for (const bg in ma) if (mb[bg]) overlap += Math.min(ma[bg], mb[bg]);
+  const totaal = (a.length - 1) + (b.length - 1);
+  return totaal ? (2 * overlap) / totaal : 0;
+}
+function regMeetstaatSuggestieUitTekst() {
+  const el = document.getElementById('r-meetstaat-suggestie');
+  if (!el) return;
+  if (!regMeetstaatVrijeInvoer || !regMeetstaatPosten.length) { el.innerHTML = ''; return; }
+  const tekst = (document.getElementById('r-omschrijving').value || '').trim();
+  if (tekst.length < 6) { el.innerHTML = ''; return; }
+  const gescoord = regMeetstaatPosten.map(p => ({ p, score: regMeetstaatBigramScore(tekst, p.omschrijving) })).sort((a, b) => b.score - a.score);
+  const beste = gescoord[0];
+  if (!beste || beste.score < 0.35) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div style="background:#EEF0FC;border:1px solid #D0D5F0;border-radius:10px;padding:10px 12px;margin-top:8px">
+    <div style="font-size:12.5px;color:#3547C8">Bedoel je deze bekende meetstaatpost?</div>
+    <div style="font-size:13.5px;font-weight:600;margin:4px 0 8px">${escapeHtml(beste.p.omschrijving)}</div>
+    <button type="button" onclick="regMeetstaatKiesSuggestie(${beste.p.id})" style="width:100%;padding:9px;background:#3547C8;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">✓ Ja, dit is het — kies deze post</button>
+  </div>`;
+}
+function regMeetstaatKiesSuggestie(postId) {
+  regMeetstaatVrijeInvoer = false;
+  regMeetstaatGeselecteerd = new Set([postId]);
   renderMeetstaatPicker();
 }
 // Herstelt een opgeslagen meetstaat-keuze bij het hervatten van een concept.
@@ -6444,6 +6487,8 @@ function resetMeetstaatPicker() {
   if (wrap) wrap.innerHTML = '';
   const omschrWrap = document.getElementById('r-omschrijving-wrap');
   if (omschrWrap) omschrWrap.style.display = '';
+  const suggestieEl = document.getElementById('r-meetstaat-suggestie');
+  if (suggestieEl) suggestieEl.innerHTML = '';
 }
 
 function toggleManualProduct() {
@@ -7494,7 +7539,38 @@ function updateRegProductenLijst() {
           <option value="onbekend" ${p.ondervloer==='onbekend'?'selected':''}>Onbekend / te beoordelen</option>
         </select>
       </div>
+      ${regMeetstaatPosten.length > 1 ? `
+      <div style="margin-top:8px">
+        <button type="button" onclick="regToggleProductMeetstaatOverride(${i})" style="background:none;border:none;color:#3547C8;font-size:12px;font-weight:600;cursor:pointer;padding:0;text-align:left">
+          ${(p.meetstaatpostIdsOverride||[]).length ? '✓ Afwijkende meetstaatpost voor dit product' : '+ Andere meetstaatpost voor dit product? (optioneel)'}
+        </button>
+        <div style="display:${p._msOverrideOpen ? 'block' : 'none'};margin-top:6px;border:1px solid #ddd;border-radius:8px;max-height:140px;overflow-y:auto;background:#fff">
+          ${regMeetstaatPosten.map(post => `
+            <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-bottom:1px solid #eee;cursor:pointer;font-size:12.5px">
+              <input type="checkbox" style="margin-top:2px" onchange="regToggleProductMeetstaatPost(${i}, ${post.id}, this.checked)" ${(p.meetstaatpostIdsOverride||[]).includes(post.id) ? 'checked' : ''}>
+              <span>${escapeHtml(post.omschrijving)}</span>
+            </label>`).join('')}
+        </div>
+      </div>` : ''}
     </div>`).join('');
+}
+
+// Optionele afwijkende meetstaatpost per product — enkel nodig wanneer één dag
+// meerdere taken/posten omvat en de algemene keuze bovenaan dus niet voor elk
+// toegevoegd product klopt. Standaard dicht/ongebruikt; raakt de gewone,
+// eenvoudigste flow (1 taak per dag) op geen enkele manier.
+function regToggleProductMeetstaatOverride(i) {
+  if (!regProducten[i]) return;
+  regProducten[i]._msOverrideOpen = !regProducten[i]._msOverrideOpen;
+  updateRegProductenLijst();
+}
+function regToggleProductMeetstaatPost(i, postId, checked) {
+  const p = regProducten[i];
+  if (!p) return;
+  const huidig = new Set(p.meetstaatpostIdsOverride || []);
+  if (checked) huidig.add(postId); else huidig.delete(postId);
+  p.meetstaatpostIdsOverride = huidig.size ? Array.from(huidig) : null;
+  regAutosave();
 }
 
 // ── REGISTRATIE DIKTE EENHEID TOGGLE ─────────────────────
@@ -8508,19 +8584,59 @@ async function insertRegistratieInSupabase(reg) {
   // tellen bij Meetstaat-controle, zonder dat kantoor dit nog manueel moet
   // koppelen. Best-effort: mag het versturen van de registratie zelf nooit
   // blokkeren (bv. bij offline/mislukte cross-project call) — de registratie
-  // komt dan gewoon binnen zonder koppeling, net als vóór deze functie bestond.
+  // komt dan gewoon binnen zonder koppeling. Lukt de koppeling zelf niet
+  // (bv. kortstondige cross-project hapering), dan belandt ze in een eigen
+  // wachtrij (zie bewaarMislukteMeetstaatKoppeling) die net als de uren/
+  // registraties-wachtrijen later opnieuw geprobeerd wordt — voorheen ging
+  // zo'n mislukking stil en voorgoed verloren, want de registratie zelf was
+  // dan al gelukt en telde niet meer mee als "nog te versturen".
   if (reg.meetstaatpostIds && reg.meetstaatpostIds.length) {
     try {
       const cpClient = initSbCockpit();
-      if (cpClient) {
-        await cpClient.rpc('app_koppel_meetstaat', { p: { registratie_id: String(registratieId), meetstaatpost_ids: reg.meetstaatpostIds.map(String) } });
-      }
+      if (!cpClient) throw new Error('Geen verbinding met WerfKompas Beheer');
+      const { error: koppelError } = await cpClient.rpc('app_koppel_meetstaat', { p: { registratie_id: String(registratieId), meetstaatpost_ids: reg.meetstaatpostIds.map(String) } });
+      if (koppelError) throw koppelError;
     } catch(e) {
-      console.warn('[Meetstaat] Koppeling opslaan mislukt:', e.message);
+      console.warn('[Meetstaat] Koppeling opslaan mislukt, in wachtrij gezet:', e.message);
+      bewaarMislukteMeetstaatKoppeling(registratieId, reg.meetstaatpostIds);
     }
   }
 
   return { id: registratieId };
+}
+
+// ── Wachtrij voor mislukte meetstaat-koppelingen ─────────────────────────
+// De registratie zelf telt al als verstuurd zodra ze bij kantoor binnen is —
+// een mislukte koppeling errna zou dus nooit meer opnieuw geprobeerd worden
+// via syncPendingRegistraties(). Vandaar een eigen, kleine wachtrij.
+function bewaarMislukteMeetstaatKoppeling(registratieId, meetstaatpostIds) {
+  try {
+    const lijst = JSON.parse(localStorage.getItem('mislukteMeetstaatKoppelingen') || '[]');
+    lijst.push({ registratieId, meetstaatpostIds, pogingen: 0 });
+    localStorage.setItem('mislukteMeetstaatKoppelingen', JSON.stringify(lijst.slice(-200)));
+  } catch(e) { console.error('[Meetstaat] Wachtrij opslaan mislukt:', e); }
+}
+
+async function syncMislukteMeetstaatKoppelingen() {
+  if (!navigator.onLine) return;
+  let lijst;
+  try { lijst = JSON.parse(localStorage.getItem('mislukteMeetstaatKoppelingen') || '[]'); } catch(e) { return; }
+  if (!lijst.length) return;
+  const cpClient = initSbCockpit();
+  if (!cpClient) return;
+  const overgebleven = [];
+  for (const item of lijst) {
+    try {
+      const { error } = await cpClient.rpc('app_koppel_meetstaat', { p: { registratie_id: String(item.registratieId), meetstaatpost_ids: item.meetstaatpostIds.map(String) } });
+      if (error) throw error;
+    } catch(e) {
+      item.pogingen = (item.pogingen || 0) + 1;
+      // Na 10 mislukte pogingen niet blijven proberen (bv. de registratie zelf
+      // werd intussen verwijderd) — stil opgeven i.p.v. voor altijd opnieuw proberen.
+      if (item.pogingen < 10) overgebleven.push(item);
+    }
+  }
+  localStorage.setItem('mislukteMeetstaatKoppelingen', JSON.stringify(overgebleven));
 }
 
 async function submitRegistratie() {
@@ -8614,7 +8730,9 @@ async function submitRegistratie() {
     _fotoUrls: fotoUrls,
     _fotoPaths: fotoPaths,
     statusCheck: p.statusCheck === 'ok' ? '✅ OK' : p.statusCheck === 'hoog' ? '⚠️ Oververbruik' : p.statusCheck === 'laag' ? '⚠️ Onderverbruik' : '✅ OK',
-    meetstaatpostIds: Array.from(regMeetstaatGeselecteerd)
+    // Optionele afwijkende meetstaatpost per product (zie regToggleProductMeetstaatPost)
+    // wint van de algemene keuze bovenaan — enkel nodig als 1 dag meerdere taken/posten omvat.
+    meetstaatpostIds: (p.meetstaatpostIdsOverride && p.meetstaatpostIdsOverride.length) ? p.meetstaatpostIdsOverride : Array.from(regMeetstaatGeselecteerd)
   }));
 
   // Lokaal opslaan
@@ -8697,6 +8815,7 @@ async function submitRegistratie() {
   syncPendingRegistraties();
   syncPendingRetours();
   syncPendingHerstellingen();
+  syncMislukteMeetstaatKoppelingen();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -9745,6 +9864,7 @@ window.addEventListener('online', () => {
   syncPendingUren();
   syncPendingRetours();
   syncPendingHerstellingen();
+  syncMislukteMeetstaatKoppelingen();
   bestResync(); // ontbrak hier — een mislukte/wachtende bestelling werd anders pas opnieuw verstuurd bij het heropenen van het scherm
   bestLaadServerLijst();
   loadRemoteData();
@@ -13959,6 +14079,7 @@ document.addEventListener('DOMContentLoaded', () => {
   syncPendingUren();
   syncPendingRetours();
   syncPendingHerstellingen();
+  syncMislukteMeetstaatKoppelingen();
   // Update-venster en weeknieuws-popup — pas checken nadat een eventuele
   // bestaande sessie (teamleader via localStorage, of beheerder via
   // checkBeheerSession) zeker hersteld is, anders kunnen ze foutief over
