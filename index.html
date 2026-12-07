@@ -929,7 +929,30 @@ textarea.form-input{min-height:80px;resize:vertical}
           </div>
           <div class="form-group">
             <label class="form-label">Product</label>
-            <select class="form-select" id="best-calc-prod" onchange="bestCalcProductGewijzigd()"></select>
+            <input type="text" class="search-input" id="best-calc-prod-zoek" placeholder="🔍 Zoek product op naam..." oninput="bestCalcFilterProds()" autocomplete="off" style="margin-bottom:8px">
+            <div class="filter-row" id="best-calc-prod-filters" style="padding:0 0 8px;gap:6px">
+              <button class="chip active" onclick="bestCalcSetFilter(this,'alle')">Alle</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'epoxy')">Epoxy</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'pu')">PU</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'ucrete')">Ucrete</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'egaline')">Egaline</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'mortel')">Mortel</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'pmma')">PMMA</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'primer')">Primer</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'coating')">Coating</button>
+              <button class="chip" onclick="bestCalcSetFilter(this,'overige')">Overige</button>
+            </div>
+            <input type="hidden" id="best-calc-prod">
+            <div id="best-calc-prod-lijst" style="border:1px solid #ddd;border-radius:10px;max-height:200px;overflow-y:auto;background:#fff;display:none"></div>
+            <div id="best-calc-prod-selected" style="display:none;background:#EAF3DE;border:1px solid #c0dd97;border-radius:10px;padding:12px 14px;margin-top:4px;cursor:pointer" onclick="bestCalcClearProduct()">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-weight:700;font-size:15px" id="best-calc-prod-sel-naam"></div>
+                  <div style="font-size:13px;color:#555" id="best-calc-prod-sel-sub"></div>
+                </div>
+                <span style="color:#888;font-size:18px;flex-shrink:0">✕</span>
+              </div>
+            </div>
           </div>
           <div class="input-row">
             <div class="form-group">
@@ -9031,6 +9054,11 @@ function initBestelling() {
   document.getElementById('best-calc-box').style.display = 'none';
   document.getElementById('best-calc-vloer').value = '';
   document.getElementById('best-calc-prod').value = '';
+  document.getElementById('best-calc-prod-zoek').value = '';
+  document.getElementById('best-calc-prod-lijst').style.display = 'none';
+  document.getElementById('best-calc-prod-selected').style.display = 'none';
+  bestCalcFilter = 'alle';
+  document.querySelectorAll('#best-calc-prod-filters .chip').forEach((b, i) => b.classList.toggle('active', i === 0));
   document.getElementById('best-calc-opp').value = '';
   document.getElementById('best-calc-dikte').value = '';
   document.getElementById('best-calc-dikte-wrap').style.display = 'none';
@@ -9109,18 +9137,64 @@ function bestCalcToggle() {
   const box = document.getElementById('best-calc-box');
   const open = box.style.display !== 'none';
   box.style.display = open ? 'none' : 'block';
-  if (!open) bestCalcVulProductDropdown();
 }
 
-function bestCalcVulProductDropdown() {
-  const sel = document.getElementById('best-calc-prod');
-  if (!sel || sel.options.length) return; // eenmalig vullen volstaat, lijst verandert niet tijdens het gebruik
+// ── Product zoeken/filteren bij de mini-rekentool — zelfde opzet als de
+// product-picker van het Berekening-scherm (filterBerekeningProds e.a.).
+let bestCalcFilter = 'alle';
+function bestCalcSetFilter(btn, filter) {
+  bestCalcFilter = filter;
+  document.querySelectorAll('#best-calc-prod-filters .chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  bestCalcFilterProds();
+}
+function bestCalcFilterProds() {
   const prods = appData.products.length ? appData.products : fallbackProducts;
-  const perType = {};
-  prods.forEach(p => { (perType[p.type || 'overige'] = perType[p.type || 'overige'] || []).push(p); });
-  sel.innerHTML = '<option value="">Kies product...</option>' + Object.keys(perType).sort().map(type =>
-    `<optgroup label="${escapeHtml(type)}">${perType[type].map(p => `<option value="${p.id}">${escapeHtml(p.naam)}</option>`).join('')}</optgroup>`
-  ).join('');
+  const zoek = (document.getElementById('best-calc-prod-zoek').value || '').toLowerCase().trim();
+  const filtered = prods.filter(p => {
+    const type = (p.type || '').toLowerCase().trim();
+    const normType = (type === 'andere' || type === 'overig') ? 'overige' : type;
+    const typeMatch = bestCalcFilter === 'alle' || normType === bestCalcFilter;
+    const searchMatch = !zoek || (p.naam || '').toLowerCase().includes(zoek) || (p.toepassing || '').toLowerCase().includes(zoek);
+    return typeMatch && searchMatch;
+  });
+  const lijst = document.getElementById('best-calc-prod-lijst');
+  if (!lijst) return;
+  if (!zoek && bestCalcFilter === 'alle') { lijst.style.display = 'none'; return; }
+  lijst.style.display = 'block';
+  if (!filtered.length) {
+    lijst.innerHTML = '<div style="padding:14px;text-align:center;color:#888;font-size:14px">Geen producten gevonden</div>';
+    return;
+  }
+  lijst.innerHTML = filtered.map(p => {
+    const type = (p.type || 'overige').toLowerCase();
+    return `<div onclick="bestCalcSelectProduct(${p.id})" style="padding:12px 14px;border-bottom:1px solid #eef0f7;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <div style="font-weight:600;font-size:14px">${escapeHtml(p.naam)}</div>
+        <div style="font-size:12px;color:#888">${escapeHtml(p.toepassing || '')}</div>
+      </div>
+      <span class="badge badge-${type}" style="flex-shrink:0">${type}</span>
+    </div>`;
+  }).join('');
+}
+function bestCalcSelectProduct(id) {
+  const prods = appData.products.length ? appData.products : fallbackProducts;
+  const p = prods.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('best-calc-prod').value = id;
+  document.getElementById('best-calc-prod-selected').style.display = 'block';
+  document.getElementById('best-calc-prod-sel-naam').textContent = p.naam;
+  document.getElementById('best-calc-prod-sel-sub').textContent = p.toepassing || '';
+  document.getElementById('best-calc-prod-lijst').style.display = 'none';
+  document.getElementById('best-calc-prod-zoek').value = '';
+  bestCalcProductGewijzigd();
+}
+function bestCalcClearProduct() {
+  document.getElementById('best-calc-prod').value = '';
+  document.getElementById('best-calc-prod-selected').style.display = 'none';
+  document.getElementById('best-calc-prod-sel-naam').textContent = '';
+  document.getElementById('best-calc-prod-sel-sub').textContent = '';
+  bestCalcProductGewijzigd();
 }
 
 function bestCalcProductGewijzigd() {
