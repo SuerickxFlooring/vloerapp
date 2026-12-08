@@ -7746,13 +7746,18 @@ const MELDING_TRIGGER_ICON = {
 
 let _cachedMeldingen = null;
 
+// Een mislukte lading wordt NIET onthouden (zodat tikken op het weerblok opnieuw probeert)
+// en wordt zichtbaar gemeld i.p.v. als "weersomstandigheden OK" getoond.
+let _meldingenFout = false;
 async function loadHomeMeldingen(force) {
   if (!force && _cachedMeldingen !== null) return _cachedMeldingen;
-  if (!sb) return [];
+  if (!sb) { _meldingenFout = true; return []; }
   try {
     const { data, error } = await sb.rpc('app_lees_home_meldingen', { p: {} });
-    _cachedMeldingen = error ? [] : (data || []);
-  } catch(e) { _cachedMeldingen = []; }
+    if (error) { _meldingenFout = true; return []; }
+    _meldingenFout = false;
+    _cachedMeldingen = data || [];
+  } catch(e) { _meldingenFout = true; return []; }
   return _cachedMeldingen;
 }
 
@@ -7856,7 +7861,9 @@ async function buildWeatherAlerts(temp, rv, dp, rain, code,
     html += `<div class="alert-bar ${k.cls}" style="margin:12px 14px 0"><div class="ai">${icon}</div><div class="at">${escapeHtml(tekst)}</div></div>`;
   }
 
-  if (weerBeschikbaar && actiefWeer.length === 0 && altijdMeldingen.length === 0) {
+  if (_meldingenFout) {
+    html += `<div class="alert-bar oranje" style="margin:12px 14px 0"><div class="ai">⚠️</div><div class="at"><strong>Weermeldingen niet beschikbaar</strong> — controleer zelf temperatuur en luchtvochtigheid vóór je start. Tik op het weerblok om opnieuw te proberen.</div></div>`;
+  } else if (weerBeschikbaar && actiefWeer.length === 0 && altijdMeldingen.length === 0) {
     if (allesOkMelding) {
       const k = MELDING_KLEUR_MAP[allesOkMelding.kleur] || MELDING_KLEUR_MAP.groen;
       const icon = getMeldingIcon(allesOkMelding);
