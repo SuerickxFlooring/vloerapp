@@ -592,6 +592,12 @@ textarea.form-input{min-height:80px;resize:vertical}
    het scherm, de logica en de data blijven volledig in de code staan.
    Verwijder deze regel om de knoppen weer te tonen. */
 [onclick*="s-aanrijding"] { display: none !important; }
+/* ── Iconen i.p.v. emoji in de vaste schermtekst ── */
+.ei{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.topbar-title .ei{margin-right:6px;vertical-align:-.22em}
+.btn-primary,.btn-secondary{border-radius:12px}
+.btn-primary .ei,.btn-secondary .ei{width:1.2em;height:1.2em}
+.form-input,.form-select{border-radius:12px}
 </style>
 </head>
 <body>
@@ -608,88 +614,88 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
 
   <div class="sidebar-nav-item active" id="snav-home" onclick="goDesktop('s-home')">
-    <span class="s-icon">🏠</span> Home
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span> Home
   </div>
 
-  <div class="sidebar-section-lbl">🚀 Nieuwe werf</div>
+  <div class="sidebar-section-lbl"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1 1-1.5 3-1.5 5 2 0 4-.5 5-1.5"/><path d="M9 15l-3-3c1-3 4-6 8-7l5-1-1 5c-1 4-4 7-7 8z"/><circle cx="15" cy="9" r="1.5"/></svg> Nieuwe werf</div>
   <div class="sidebar-nav-item" id="snav-startwerf" onclick="goDesktop('s-startwerf')">
-    <span class="s-icon">🚀</span> Start werf
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1 1-1.5 3-1.5 5 2 0 4-.5 5-1.5"/><path d="M9 15l-3-3c1-3 4-6 8-7l5-1-1 5c-1 4-4 7-7 8z"/><circle cx="15" cy="9" r="1.5"/></svg></span> Start werf
   </div>
 
   <div class="sidebar-section-lbl">🔵 Elke dag</div>
   <div class="sidebar-nav-item" id="snav-lmra" onclick="goDesktop('s-lmra')">
-    <span class="s-icon">🦺</span> LMRA
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span> LMRA
   </div>
   <div class="sidebar-nav-item" id="snav-registratie" onclick="goDesktop('s-registratie')">
-    <span class="s-icon">📋</span> Dagregistratie
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></span> Dagregistratie
   </div>
 
-  <div class="sidebar-section-lbl">🏗️ Op de werf</div>
+  <div class="sidebar-section-lbl"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg> Op de werf</div>
   <div class="sidebar-nav-item" id="snav-bestelling" onclick="goDesktop('s-bestelling')">
-    <span class="s-icon">📦</span> Bestelling doorgeven
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span> Bestelling doorgeven
   </div>
   <div class="sidebar-nav-item" id="snav-regiebon" onclick="goDesktop('s-regiebon')">
-    <span class="s-icon">🧾</span> Regiebon
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span> Regiebon
   </div>
   <div class="sidebar-nav-item" id="snav-levering" onclick="goDesktop('s-levering')">
-    <span class="s-icon">📦</span> Levering
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span> Levering
   </div>
   <div class="sidebar-nav-item" id="snav-documenten" onclick="goDesktop('s-documenten')">
-    <span class="s-icon">📎</span> Projectinfo
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg></span> Projectinfo
   </div>
   <div class="sidebar-nav-item" id="snav-planning" onclick="openPlanning()">
-    <span class="s-icon">📅</span> Planning
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span> Planning
   </div>
   <div class="sidebar-nav-item" id="snav-onkostennota" onclick="goDesktop('s-onkostennota')">
-    <span class="s-icon">💶</span> Onkostennota
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h6M8 13.5h6"/></svg></span> Onkostennota
   </div>
 
-  <div class="sidebar-section-lbl">🏁 Vaste werfmomenten</div>
+  <div class="sidebar-section-lbl"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg> Vaste werfmomenten</div>
   <div class="sidebar-nav-item" id="snav-startwerk-kies" onclick="openStartwerkKiezerDesktop()">
-    <span class="s-icon">📅</span> Startwerk
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span> Startwerk
   </div>
   <div class="sidebar-nav-item" id="snav-werfoplevering-kies" onclick="openWerfopleveringKiezerDesktop()">
-    <span class="s-icon">🏁</span> Werfoplevering
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></span> Werfoplevering
   </div>
   <div class="sidebar-nav-item" id="snav-aanrijding" onclick="goDesktop('s-aanrijding')">
-    <span class="s-icon">🚨</span> Aanrijding
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span> Aanrijding
   </div>
 
   <div class="sidebar-section-lbl">🔚 Na de werf</div>
   <div class="sidebar-nav-item" id="snav-retour" onclick="goDesktop('s-retour')">
-    <span class="s-icon">↩️</span> Retour melden
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span> Retour melden
   </div>
   <div class="sidebar-nav-item" id="snav-herstelling" onclick="goDesktop('s-herstelling')">
-    <span class="s-icon">🔧</span> Tools herstel
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span> Tools herstel
   </div>
 
-  <div class="sidebar-section-lbl">🧰 Hulpmiddelen</div>
+  <div class="sidebar-section-lbl"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg> Hulpmiddelen</div>
   <div class="sidebar-nav-item" id="snav-producten" onclick="goDesktop('s-producten')">
-    <span class="s-icon">📦</span> Producten
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span> Producten
   </div>
   <div class="sidebar-nav-item" id="snav-berekening" onclick="goDesktop('s-berekening')">
-    <span class="s-icon">🔢</span> Berekening
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></span> Berekening
   </div>
   <div class="sidebar-nav-item" id="snav-handleidingen" onclick="goDesktop('s-handleidingen')">
-    <span class="s-icon">📖</span> Handleidingen
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></span> Handleidingen
   </div>
 
-  <div class="sidebar-section-lbl">🏢 Kantoor</div>
+  <div class="sidebar-section-lbl"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg> Kantoor</div>
   <div class="sidebar-nav-item" id="snav-weeknieuws" onclick="goDesktop('s-weeknieuws')">
-    <span class="s-icon">📰</span> Weeknieuws
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></span> Weeknieuws
     <span id="snav-weeknieuws-badge" style="display:none;margin-left:auto;background:#e53e3e;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px">Nieuw</span>
   </div>
 
   <div class="sidebar-footer">
     <div id="sidebar-sync-status">Laden...</div>
-    <div onclick="toonVolledigeChangelog()" style="margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.5);cursor:pointer;text-decoration:underline;text-underline-offset:2px">✨ Nieuwe functies</div>
+    <div onclick="toonVolledigeChangelog()" style="margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.5);cursor:pointer;text-decoration:underline;text-underline-offset:2px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg> Nieuwe functies</div>
   </div>
 </nav>
 
 <div class="app">
 <div class="env-banner" id="env-banner" style="align-items:center;justify-content:flex-end;gap:8px">
-  <button onclick="go('s-beheer')" style="background:#eef0fc;border:none;color:#3547C8;border-radius:8px;width:26px;height:26px;font-size:12px;cursor:pointer;flex-shrink:0" title="Beheer">🔐</button>
-  <button id="btn-settings-gear" onclick="openSettings()" style="display:none;background:#eef0fc;border:none;color:#3547C8;border-radius:8px;width:26px;height:26px;font-size:12px;cursor:pointer;flex-shrink:0" title="Supabase instellingen">⚙️</button>
+  <button onclick="go('s-beheer')" style="background:#eef0fc;border:none;color:#3547C8;border-radius:8px;width:26px;height:26px;font-size:12px;cursor:pointer;flex-shrink:0" title="Beheer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  <button id="btn-settings-gear" onclick="openSettings()" style="display:none;background:#eef0fc;border:none;color:#3547C8;border-radius:8px;width:26px;height:26px;font-size:12px;cursor:pointer;flex-shrink:0" title="Supabase instellingen"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
 </div>
 
 <!-- ══ HOME ═══════════════════════════════════════════════ -->
@@ -704,7 +710,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
     <div id="login-lijst" style="display:flex;flex-direction:column;gap:10px"></div>
     <div style="text-align:center;margin-top:22px">
-      <button type="button" onclick="go('s-beheer')" style="background:none;border:1.5px solid #d1d5db;border-radius:10px;padding:10px 18px;color:#555;font-size:13px;font-weight:600;cursor:pointer">🔐 Beheerder</button>
+      <button type="button" onclick="go('s-beheer')" style="background:none;border:1.5px solid #d1d5db;border-radius:10px;padding:10px 18px;color:#555;font-size:13px;font-weight:600;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Beheerder</button>
     </div>
   </div>
 </div>
@@ -726,7 +732,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <label class="form-label">Herhaal wachtwoord</label>
       <input type="password" class="form-input" id="wh-wachtwoord2" autocomplete="new-password">
     </div>
-    <button class="btn-primary" onclick="wachtwoordHerstellen()">🔐 Wachtwoord instellen</button>
+    <button class="btn-primary" onclick="wachtwoordHerstellen()"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Wachtwoord instellen</button>
     <div id="wh-status" style="font-size:13px;color:#888;text-align:center;margin-top:10px"></div>
   </div>
 </div>
@@ -738,9 +744,9 @@ textarea.form-input{min-height:80px;resize:vertical}
       <h1><b>WerfKompas</b> Assistent</h1>
       <p id="home-subtitel">Suerickx Flooring</p>
     </div>
-    <button onclick="toonVolledigeChangelog()" style="background:transparent;border:none;color:rgba(255,255,255,.55);border-radius:8px;width:26px;height:26px;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center" title="Nieuwe functies">✨</button>
+    <button onclick="toonVolledigeChangelog()" style="background:transparent;border:none;color:rgba(255,255,255,.55);border-radius:8px;width:26px;height:26px;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center" title="Nieuwe functies"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></button>
     <button onclick="algemeenUitloggen()" id="home-wissel-btn" style="display:none;background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer;flex-shrink:0;align-items:center;justify-content:center" title="Uitloggen">🚪</button>
-    <button onclick="go('s-beheer')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center" title="Beheer">🔐</button>
+    <button onclick="go('s-beheer')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center" title="Beheer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
   <div class="scroll-area">
     <div id="mijn-dashboard" style="display:none;margin-bottom:14px"></div>
@@ -817,7 +823,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Retour melden</div>
-    <span class="topbar-icon">↩️</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>
   </div>
   <div class="scroll-area">
     <div class="form-pad">
@@ -865,7 +871,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       </div>
 
       <div id="rt-fout" style="display:none;color:#A32D2D;font-size:13px;margin-bottom:8px;font-weight:600"></div>
-      <button type="button" onclick="rtOpslaan()" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">↩️ Retour opslaan</button>
+      <button type="button" onclick="rtOpslaan()" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Retour opslaan</button>
       <div id="rt-status" style="margin-top:10px"></div>
 
       <div id="rt-lijst-wrap" style="margin-top:20px;display:none">
@@ -881,7 +887,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Bestelling doorgeven</div>
-    <span class="topbar-icon">📦</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span>
   </div>
   <div class="scroll-area">
     <div class="form-pad">
@@ -922,7 +928,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Producten</label>
         <div id="best-lijnen"></div>
         <button type="button" onclick="bestVoegLijnToe()" style="margin-top:8px;padding:9px 12px;border:1px dashed #b7c0e0;border-radius:10px;background:#f4f6fc;color:#3547C8;font-size:13px;font-weight:600;cursor:pointer;width:100%">+ Product toevoegen</button>
-        <button type="button" id="best-calc-toggle" onclick="bestCalcToggle()" style="margin-top:8px;padding:9px 12px;border:1px dashed #b7c0e0;border-radius:10px;background:#f4f6fc;color:#3547C8;font-size:13px;font-weight:600;cursor:pointer;width:100%">🔢 Via oppervlakte berekenen</button>
+        <button type="button" id="best-calc-toggle" onclick="bestCalcToggle()" style="margin-top:8px;padding:9px 12px;border:1px dashed #b7c0e0;border-radius:10px;background:#f4f6fc;color:#3547C8;font-size:13px;font-weight:600;cursor:pointer;width:100%"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg> Via oppervlakte berekenen</button>
 
         <!-- Mini-rekentool: dezelfde formule als het Berekening-scherm (zie berekenHoeveelheid),
              maar met een optionele reserve — en meteen als lijn toe te voegen aan deze bestelling. -->
@@ -1004,7 +1010,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       </div>
 
       <div id="best-fout" style="display:none;color:#A32D2D;font-size:13px;margin-bottom:8px;font-weight:600"></div>
-      <button type="button" onclick="bestOpslaan()" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">📦 Bestelling doorgeven</button>
+      <button type="button" onclick="bestOpslaan()" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg> Bestelling doorgeven</button>
       <div id="best-status" style="margin-top:10px"></div>
 
       <div id="best-lijst-wrap" style="margin-top:20px;display:none">
@@ -1019,7 +1025,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-regiebon">
   <div class="topbar">
     <button class="btn-back" onclick="rbTerug()" aria-label="Terug">←</button>
-    <div class="topbar-title" id="rb-titel">🧾 Regiebon</div>
+    <div class="topbar-title" id="rb-titel"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> Regiebon</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -1027,7 +1033,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div id="rb-keuze" style="padding:16px">
       <div style="font-size:14px;color:#666;margin-bottom:12px">Wat wil je indienen?</div>
       <button type="button" onclick="rbKies('volledig')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #e4e6f0;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer">
-        <div style="font-size:16px;font-weight:700;color:#1a1a1a">🧾 Volledige regiebon</div>
+        <div style="font-size:16px;font-weight:700;color:#1a1a1a"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> Volledige regiebon</div>
         <div style="font-size:13px;color:#777;margin-top:4px">Materiaal, uren en handtekeningen</div>
       </button>
       <button type="button" onclick="rbKies('wacht')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #e4e6f0;border-radius:14px;padding:16px;cursor:pointer">
@@ -1055,7 +1061,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         </select>
         <button type="button" id="rb-manual-toggle" onclick="rbToggleManualProject()"
                 style="margin-top:8px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;width:100%;text-align:left">
-          ✏️ Project niet in lijst? Vrij invoeren
+          <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Project niet in lijst? Vrij invoeren
         </button>
         <input type="text" class="form-input" id="rb-project-manual"
                placeholder="Typ projectnaam..." style="display:none;margin-top:8px">
@@ -1150,7 +1156,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div id="rb-wacht-samenvatting" style="display:none"></div>
 
       <div class="form-group">
-        <label class="form-label">✍️ Handtekening ploegbaas <span style="font-weight:400;color:#aaa">(optioneel)</span></label>
+        <label class="form-label"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Handtekening ploegbaas <span style="font-weight:400;color:#aaa">(optioneel)</span></label>
         <div style="font-size:13px;color:#555;margin-bottom:8px" id="rb-sig-pb-naam-lbl"></div>
         <div style="position:relative;border:2px solid #3547C8;border-radius:12px;background:#fafafa;touch-action:none">
           <canvas id="rb-canvas-pb" style="display:block;width:100%;height:160px;border-radius:10px;cursor:crosshair"></canvas>
@@ -1163,7 +1169,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <input type="text" class="form-input" id="rb-klant-naam" placeholder="Naam klant...">
       </div>
       <div class="form-group">
-        <label class="form-label">✍️ Handtekening klant <span style="font-weight:400;color:#aaa">(optioneel)</span></label>
+        <label class="form-label"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Handtekening klant <span style="font-weight:400;color:#aaa">(optioneel)</span></label>
         <div style="position:relative;border:2px solid #ddd;border-radius:12px;background:#fafafa;touch-action:none">
           <canvas id="rb-canvas-klant" style="display:block;width:100%;height:160px;border-radius:10px;cursor:crosshair"></canvas>
           <button onclick="rbWisSig('klant')" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:#888">✕ Wissen</button>
@@ -1187,7 +1193,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-aanrijding">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">🚨 Aanrijding</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg> Aanrijding</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -1205,10 +1211,10 @@ textarea.form-input{min-height:80px;resize:vertical}
     <!-- STAP 1: Basisgegevens -->
     <div id="aa-stap-1" style="padding:12px 16px">
       <div id="aa-hervat-wrap" style="display:none;margin-bottom:14px">
-        <div style="font-weight:700;font-size:13px;color:#555;margin-bottom:6px">📂 Eerder ingevulde aanrijdingen (dit toestel)</div>
+        <div style="font-weight:700;font-size:13px;color:#555;margin-bottom:6px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Eerder ingevulde aanrijdingen (dit toestel)</div>
         <div id="aa-hervat-lijst"></div>
       </div>
-      <div id="aa-editing-banner" style="display:none;background:#FFF8EC;border-radius:10px;padding:10px 12px;font-size:12px;color:#B5590A;margin-bottom:14px;font-weight:600">✏️ Je werkt een eerder verstuurde aanrijding verder af.</div>
+      <div id="aa-editing-banner" style="display:none;background:#FFF8EC;border-radius:10px;padding:10px 12px;font-size:12px;color:#B5590A;margin-bottom:14px;font-weight:600"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Je werkt een eerder verstuurde aanrijding verder af.</div>
       <div style="background:#FDECEA;border:1px solid #A32D2D;border-radius:10px;padding:10px 12px;font-size:12px;color:#A32D2D;margin-bottom:14px">⚠️ Dit vervangt het papieren Europees aanrijdingsformulier <strong>niet</strong>. Vul dit formulier samen met de andere bestuurder ter plaatse in, druk het nadien af (zie stap 6) en bezorg het volledig ondertekend op papier aan de verzekering. De digitale versie hieronder is enkel een aanvullende kopie voor WerfKompas Beheer.</div>
       <div class="input-row">
         <div class="form-group">
@@ -1271,7 +1277,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 
     <!-- STAP 2: Voertuig A (ons voertuig) -->
     <div id="aa-stap-2" style="padding:12px 16px;display:none">
-      <div style="font-weight:700;font-size:15px;color:#3547C8;margin-bottom:10px">🚐 Voertuig A — ons voertuig</div>
+      <div style="font-weight:700;font-size:15px;color:#3547C8;margin-bottom:10px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h5l3 3v4h-8z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg> Voertuig A — ons voertuig</div>
       <div id="aa-vehicle-a"></div>
     </div>
 
@@ -1326,14 +1332,14 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div style="background:#FDECEA;border-left:4px solid #A32D2D;border-radius:8px;padding:10px;font-size:12px;color:#A32D2D;margin:14px 0">Houdt geen erkenning van aansprakelijkheid in — dient uitsluitend voor het vaststellen van identiteit en feitelijke gegevens. Te ondertekenen door BEIDE bestuurders.</div>
 
       <div class="form-group">
-        <label class="form-label">15. ✍️ Handtekening bestuurder A</label>
+        <label class="form-label">15. <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Handtekening bestuurder A</label>
         <div style="position:relative;border:2px solid #3547C8;border-radius:12px;background:#fafafa;touch-action:none">
           <canvas id="aa-canvas-siga" style="display:block;width:100%;height:140px;border-radius:10px;cursor:crosshair"></canvas>
           <button onclick="aaWisCanvas('siga')" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:#888">✕ Wissen</button>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">15. ✍️ Handtekening bestuurder B</label>
+        <label class="form-label">15. <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Handtekening bestuurder B</label>
         <div style="position:relative;border:2px solid #B5590A;border-radius:12px;background:#fafafa;touch-action:none">
           <canvas id="aa-canvas-sigb" style="display:block;width:100%;height:140px;border-radius:10px;cursor:crosshair"></canvas>
           <button onclick="aaWisCanvas('sigb')" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:#888">✕ Wissen</button>
@@ -1428,9 +1434,9 @@ textarea.form-input{min-height:80px;resize:vertical}
       </div>
 
       <div style="background:#FDECEA;border:1px solid #A32D2D;border-radius:10px;padding:12px;margin-top:18px">
-        <div style="font-weight:700;font-size:13px;color:#A32D2D;margin-bottom:4px">📄 Verplicht ook op papier indienen</div>
+        <div style="font-weight:700;font-size:13px;color:#A32D2D;margin-bottom:4px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg> Verplicht ook op papier indienen</div>
         <div style="font-size:12.5px;color:#A32D2D">Dit formulier moet ook fysiek ondertekend en op papier ingediend worden bij de verzekeraar — een digitale versturing alleen volstaat niet. Download hieronder het volledig ingevulde formulier, print het uit en laat het (opnieuw) ondertekenen door beide bestuurders vóór het wordt ingediend.</div>
-        <button type="button" onclick="downloadAanrijdingPDFLokaal()" id="aa-download-btn" class="btn-primary" style="width:100%;margin-top:10px;background:#A32D2D">📄 Formulier downloaden / printen</button>
+        <button type="button" onclick="downloadAanrijdingPDFLokaal()" id="aa-download-btn" class="btn-primary" style="width:100%;margin-top:10px;background:#A32D2D"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg> Formulier downloaden / printen</button>
         <div id="aa-download-status" style="margin-top:8px;font-size:12.5px"></div>
       </div>
 
@@ -1450,7 +1456,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-planning">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">📅 Planning</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Planning</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -1485,7 +1491,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Producten</div>
-    <span class="topbar-icon">📦</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span>
   </div>
   <div class="scroll-area">
     <div class="search-bar"><input class="search-input" type="text" placeholder="Zoek product..." id="prod-search" oninput="renderProds()" autocomplete="off" autocorrect="off"></div>
@@ -1548,7 +1554,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-startwerf">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">🚀 Start werf</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1 1-1.5 3-1.5 5 2 0 4-.5 5-1.5"/><path d="M9 15l-3-3c1-3 4-6 8-7l5-1-1 5c-1 4-4 7-7 8z"/><circle cx="15" cy="9" r="1.5"/></svg> Start werf</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
     <div class="form-pad">
@@ -1562,22 +1568,22 @@ textarea.form-input{min-height:80px;resize:vertical}
       </div>
 
       <div id="sw-voorbereiding-sectie" style="display:none">
-        <div style="font-weight:700;font-size:13px;color:#3547C8;margin:22px 0 4px;text-transform:uppercase;letter-spacing:.04em">📅 Voorbereiding — dag ervoor</div>
+        <div style="font-weight:700;font-size:13px;color:#3547C8;margin:22px 0 4px;text-transform:uppercase;letter-spacing:.04em"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Voorbereiding — dag ervoor</div>
 
         <div style="font-weight:700;font-size:13px;color:#555;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em">Documenten</div>
         <div id="sw-docs-pillen" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
         <div style="font-size:12px;color:#888;margin-bottom:10px">Volledige documenten (TRA, VGM, WMS, offerte, ...) vind je bij <a href="#" onclick="vanuitStartwerf('s-documenten');return false" style="color:#3547C8;font-weight:600">Projectinfo</a>.</div>
 
-        <div style="font-weight:700;font-size:13px;color:#555;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em">📦 Producten op deze werf</div>
+        <div style="font-weight:700;font-size:13px;color:#555;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg> Producten op deze werf</div>
         <div style="font-size:12.5px;color:#888;margin-bottom:10px">Automatisch herkend uit het calculatiebestand van deze werf — tik op een product voor de volledige fiche (mengverhouding, droogtijd, aandachtspunten, stappenplan).</div>
         <div id="sw-producten-lijst"></div>
       </div>
 
       <div id="sw-acties-sectie" style="display:none;margin-top:26px">
-        <div style="font-weight:700;font-size:13px;color:#A32D2D;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">🚀 Dag zelf</div>
-        <button type="button" onclick="vanuitStartwerf('s-lmra')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">🦺 LMRA invullen</button>
-        <button type="button" onclick="startwerfTerugActief=true;openStartwerkKiezer()" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">📅 Startwerkbespreking invullen</button>
-        <button type="button" onclick="vanuitStartwerf('s-registratie')" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">📋 Dagregistratie invullen</button>
+        <div style="font-weight:700;font-size:13px;color:#A32D2D;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1 1-1.5 3-1.5 5 2 0 4-.5 5-1.5"/><path d="M9 15l-3-3c1-3 4-6 8-7l5-1-1 5c-1 4-4 7-7 8z"/><circle cx="15" cy="9" r="1.5"/></svg> Dag zelf</div>
+        <button type="button" onclick="vanuitStartwerf('s-lmra')" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> LMRA invullen</button>
+        <button type="button" onclick="startwerfTerugActief=true;openStartwerkKiezer()" style="width:100%;padding:13px;background:#A32D2D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Startwerkbespreking invullen</button>
+        <button type="button" onclick="vanuitStartwerf('s-registratie')" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg> Dagregistratie invullen</button>
       </div>
     </div>
   </div>
@@ -1588,7 +1594,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Berekening</div>
-    <span class="topbar-icon">🔢</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></span>
   </div>
   <div class="scroll-area">
     <div class="form-pad">
@@ -1673,7 +1679,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Dagregistratie</div>
-    <span class="topbar-icon">📋</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></span>
   </div>
   <div class="scroll-area">
     <div class="form-pad">
@@ -1686,13 +1692,13 @@ textarea.form-input{min-height:80px;resize:vertical}
 
       <div id="reg-concept-banner" style="display:none;background:#EEF0FC;border:1px solid #3547C8;border-radius:10px;padding:10px 12px;margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <span id="reg-concept-banner-txt" style="font-size:12.5px;color:#3547C8;font-weight:600">↩️ Concept hervat</span>
+          <span id="reg-concept-banner-txt" style="font-size:12.5px;color:#3547C8;font-weight:600"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Concept hervat</span>
           <button type="button" onclick="regStartNieuw()" style="background:none;border:none;color:#3547C8;font-weight:700;font-size:12px;cursor:pointer;text-decoration:underline;white-space:nowrap;flex-shrink:0">🆕 Nieuwe registratie</button>
         </div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:14px">
-        <button type="button" onclick="regBewaarEnSluit()" style="flex:1;padding:10px;border:1px dashed #3547C8;border-radius:10px;background:#fff;color:#3547C8;font-weight:600;font-size:12.5px;cursor:pointer">💾 Tijdelijk opslaan</button>
-        <button type="button" onclick="openRegConceptenLijst()" style="flex:1;padding:10px;border:1px dashed #999;border-radius:10px;background:#fff;color:#666;font-weight:600;font-size:12.5px;cursor:pointer">📂 Opgeslagen (<span id="reg-concepten-count">0</span>)</button>
+        <button type="button" onclick="regBewaarEnSluit()" style="flex:1;padding:10px;border:1px dashed #3547C8;border-radius:10px;background:#fff;color:#3547C8;font-weight:600;font-size:12.5px;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg> Tijdelijk opslaan</button>
+        <button type="button" onclick="openRegConceptenLijst()" style="flex:1;padding:10px;border:1px dashed #999;border-radius:10px;background:#fff;color:#666;font-weight:600;font-size:12.5px;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Opgeslagen (<span id="reg-concepten-count">0</span>)</button>
       </div>
 
       <!-- ── STAP 1: Project, uren & datum ── -->
@@ -1707,7 +1713,7 @@ textarea.form-input{min-height:80px;resize:vertical}
             <select class="form-select" id="r-project-select" onchange="onProjectSelect()" style="flex:1">
               <option value="">Kies werf...</option>
             </select>
-            <button onclick="toggleManualProject()" style="padding:11px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;white-space:nowrap;min-height:44px" id="btn-manual-project">✏️ Vrij</button>
+            <button onclick="toggleManualProject()" style="padding:11px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;white-space:nowrap;min-height:44px" id="btn-manual-project"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Vrij</button>
           </div>
           <input type="text" class="form-input" id="r-project-manual" placeholder="Typ werfnaam..." style="margin-top:8px;display:none">
           <input type="hidden" id="r-project" value="">
@@ -1797,7 +1803,7 @@ textarea.form-input{min-height:80px;resize:vertical}
           <select class="form-select" id="r-prod" onchange="onProdChange()" style="display:none">
             <option value="">Kies product...</option>
           </select>
-          <button type="button" onclick="toggleManualProduct()" style="padding:10px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;width:100%;text-align:left;margin-bottom:4px" id="btn-manual-prod">✏️ Product niet in lijst? Vrij invoeren</button>
+          <button type="button" onclick="toggleManualProduct()" style="padding:10px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;width:100%;text-align:left;margin-bottom:4px" id="btn-manual-prod"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Product niet in lijst? Vrij invoeren</button>
           <input type="text" class="form-input" id="r-prod-manual" placeholder="Typ productnaam..." style="display:none" oninput="checkVerbruik()">
           <div id="r-prod-lijst" style="border:1px solid #ddd;border-radius:10px;max-height:200px;overflow-y:auto;background:#fff;display:none"></div>
           <div id="r-prod-selected" style="display:none;background:#EAF3DE;border:1px solid #c0dd97;border-radius:10px;padding:12px 14px;margin-top:4px;cursor:pointer" onclick="clearRegProduct()">
@@ -1907,7 +1913,7 @@ textarea.form-input{min-height:80px;resize:vertical}
           <label class="form-label">Foto's toevoegen <span style="font-weight:400;color:#888">(optioneel)</span></label>
           <div id="foto-preview-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
           <label style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed #3547C8;border-radius:12px;background:#F7F8FF;cursor:pointer;font-size:14px;font-weight:600;color:#3547C8">
-            📷 Foto maken of kiezen
+            <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto maken of kiezen
             <input type="file" accept="image/*" multiple id="r-foto-input" style="display:none" onchange="verwerkFotos(this)">
           </label>
           <div id="foto-upload-status" style="font-size:12px;color:#888;margin-top:6px;text-align:center"></div>
@@ -1943,15 +1949,15 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Handleidingen</div>
-    <span class="topbar-icon">📖</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></span>
   </div>
   <div style="padding:10px 14px 0;display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #eee">
     <button class="chip active" onclick="filterHandleidingen('alle')" id="hf-alle">Alle</button>
-    <button class="chip" onclick="filterHandleidingen('machine')" id="hf-machine">🔧 Machine</button>
+    <button class="chip" onclick="filterHandleidingen('machine')" id="hf-machine"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg> Machine</button>
     <button class="chip" onclick="filterHandleidingen('techniek')" id="hf-techniek">🎯 Techniek</button>
-    <button class="chip" onclick="filterHandleidingen('app')" id="hf-app">📱 App</button>
-    <button class="chip" onclick="filterHandleidingen('voertuig')" id="hf-voertuig">🚛 Voertuig</button>
-    <button class="chip" onclick="filterHandleidingen('preventie')" id="hf-preventie">🛡️ Preventie</button>
+    <button class="chip" onclick="filterHandleidingen('app')" id="hf-app"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg> App</button>
+    <button class="chip" onclick="filterHandleidingen('voertuig')" id="hf-voertuig"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h5l3 3v4h-8z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg> Voertuig</button>
+    <button class="chip" onclick="filterHandleidingen('preventie')" id="hf-preventie"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Preventie</button>
   </div>
   <div class="scroll-area">
     <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
@@ -1959,7 +1965,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart 1: Pomptruck -->
       <div class="prod-card h-card" data-cat="voertuig" onclick="toggleHandleiding('h1')">
         <div class="prod-card-top">
-          <div class="prod-name">🧰 Pomptruck — Problemen & Oplossingen</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg> Pomptruck — Problemen & Oplossingen</div>
           <div class="badge badge-pu">VOERTUIG</div>
         </div>
         <div class="prod-sub">Stappenplan bij defecten en storingen</div>
@@ -2169,7 +2175,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart: Pechverhelping ploegbazen -->
       <div class="prod-card h-card" data-cat="preventie" onclick="toggleHandleiding('h-pech')">
         <div class="prod-card-top">
-          <div class="prod-name">🚐 Pechverhelping — Werfbusje</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h5l3 3v4h-8z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg> Pechverhelping — Werfbusje</div>
           <div class="badge badge-preventie">PREVENTIE</div>
         </div>
         <div class="prod-sub">Wat te doen bij pech of een ongeval met een werfbusje</div>
@@ -2242,7 +2248,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- Kaart 2: Aanhanger -->
       <div class="prod-card h-card" data-cat="voertuig" onclick="toggleHandleiding('h2')">
         <div class="prod-card-top">
-          <div class="prod-name">🚛 Eduard Aanhanger 3,5 ton — Handleiding</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z"/><path d="M13 9h5l3 3v4h-8z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg> Eduard Aanhanger 3,5 ton — Handleiding</div>
           <div class="badge badge-pu">VOERTUIG</div>
         </div>
         <div class="prod-sub">Laadklep & elektrische lier — gebruik en nazorg</div>
@@ -2299,7 +2305,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart 3: App Handleiding -->
       <div class="prod-card h-card" data-cat="app" onclick="toggleHandleiding('h3')">
         <div class="prod-card-top">
-          <div class="prod-name">📱 WerfKompas Assistent — Gebruikershandleiding</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg> WerfKompas Assistent — Gebruikershandleiding</div>
           <div class="badge badge-epoxy">APP</div>
         </div>
         <div class="prod-sub">Hoe gebruik je deze app op de werf?</div>
@@ -2459,7 +2465,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart 5: SC650 Combiflex -->
       <div class="prod-card h-card" data-cat="machine" onclick="toggleHandleiding('h5')">
         <div class="prod-card-top">
-          <div class="prod-name">⚙️ Scan Combiflex 650 — Handleiding</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Scan Combiflex 650 — Handleiding</div>
           <div class="badge badge-epoxy">MACHINE</div>
         </div>
         <div class="prod-sub">Bediening, schuurgereedschappen &amp; MOHS-test</div>
@@ -2571,7 +2577,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div class="wk-li"><i></i><span>Zet de machine altijd in veiligheidsstand (stroomloos) vóór onderhoud, wisselen van tools of reiniging</span></div>
     <div class="wk-li"><i></i><span>Wacht tot alle onderdelen volledig stilstaan. Segmenten en platen kunnen heet zijn na gebruik</span></div>
   </div></section>
-  <div class="wk-links"><a class="wk-btn" href="https://scanmaskin.com/wp-content/uploads/2020/12/Scanmaskin_SC650_Manual_digital.pdf" target="_blank" rel="noopener">📄 Volledige fabrikantshandleiding (PDF, Scanmaskin)</a></div>
+  <div class="wk-links"><a class="wk-btn" href="https://scanmaskin.com/wp-content/uploads/2020/12/Scanmaskin_SC650_Manual_digital.pdf" target="_blank" rel="noopener"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg> Volledige fabrikantshandleiding (PDF, Scanmaskin)</a></div>
   <footer class="fj-foot"><p>Suerickx Flooring · WerfKompas Assistent</p></footer>
 </div>
       </div>
@@ -2579,7 +2585,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart 6: Psychosociale interventie (poster + procedure samengevoegd) -->
       <div class="prod-card h-card" data-cat="preventie" onclick="toggleHandleiding('h6')">
         <div class="prod-card-top">
-          <div class="prod-name">🛡️ Psychosociale interventie</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Psychosociale interventie</div>
           <div class="badge badge-preventie">PREVENTIE</div>
         </div>
         <div class="prod-sub">Hulp bij werkgerelateerde psychosociale problemen — informele &amp; formele procedure</div>
@@ -2626,7 +2632,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div class="wk-tr"><div class="wk-td" data-l="Aspect">Doel</div><div class="wk-td" data-l="Informeel">oplossing</div><div class="wk-td" data-l="Formeel">beoordeling en actie</div></div>
   </div></section>
   <div class="wk-notewrap"><div class="wk-note wk-tip"><strong>Tip · </strong>Informeel = praten en proberen oplossen. Formeel = officiële procedure met gevolgen. Jij kiest zelf, behoudt controle en kan stap voor stap beslissen.</div></div>
-  <div class="wk-links"><a class="wk-btn" href="docs/poster-psychosociale-interventie.pdf" target="_blank" rel="noopener">📄 Originele poster (PDF) bekijken</a></div>
+  <div class="wk-links"><a class="wk-btn" href="docs/poster-psychosociale-interventie.pdf" target="_blank" rel="noopener"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg> Originele poster (PDF) bekijken</a></div>
   <footer class="fj-foot"><p>Suerickx Flooring · WerfKompas Assistent</p></footer>
 </div>
       </div>
@@ -2634,7 +2640,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart 7: Register feiten van derden (poster + uitleg samengevoegd) -->
       <div class="prod-card h-card" data-cat="preventie" onclick="toggleHandleiding('h7')">
         <div class="prod-card-top">
-          <div class="prod-name">🛡️ Register feiten van derden</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Register feiten van derden</div>
           <div class="badge badge-preventie">PREVENTIE</div>
         </div>
         <div class="prod-sub">Melden van ongewenst gedrag door klanten, aannemers of andere derden</div>
@@ -2675,7 +2681,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div class="wk-kv"><strong>Bewaartermijn</strong><span>5 jaar vanaf de datum van registratie</span></div>
   </section>
   <section class="wk-sec"><h2 class="wk-h2">Waarom is dit belangrijk?</h2><p class="wk-p">Ongewenst gedrag kan een grote impact hebben op je welzijn en stress veroorzaken. Door incidenten te melden kunnen we risico's in kaart brengen, maatregelen nemen en samen bouwen aan een veilige, respectvolle en gezonde werkomgeving voor iedereen.</p></section>
-  <div class="wk-links"><a class="wk-btn" href="docs/poster-register-feiten-derden.pdf" target="_blank" rel="noopener">📄 Originele poster (PDF) bekijken</a></div>
+  <div class="wk-links"><a class="wk-btn" href="docs/poster-register-feiten-derden.pdf" target="_blank" rel="noopener"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg> Originele poster (PDF) bekijken</a></div>
   <footer class="fj-foot"><p>Suerickx Flooring · WerfKompas Assistent</p></footer>
 </div>
       </div>
@@ -2729,7 +2735,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div class="wk-li"><i></i><span>Lock-out tags (naam, datum, afdeling)</span></div>
     <div class="wk-li"><i></i><span>LOTO-formulier of werkvergunning</span></div>
   </div></section>
-  <div class="wk-links"><a class="wk-btn" href="docs/procedure-lockbox.docx" target="_blank" rel="noopener">📄 Volledige procedure + checklist (Word) downloaden</a></div>
+  <div class="wk-links"><a class="wk-btn" href="docs/procedure-lockbox.docx" target="_blank" rel="noopener"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg> Volledige procedure + checklist (Word) downloaden</a></div>
   <footer class="fj-foot"><p>Suerickx Flooring · WerfKompas Assistent</p></footer>
 </div>
       </div>
@@ -2737,7 +2743,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <!-- Kaart: PBM bij asbestwerken (voor ploegbazen) -->
       <div class="prod-card h-card" data-cat="preventie" onclick="toggleHandleiding('h9')">
         <div class="prod-card-top">
-          <div class="prod-name">😷 PBM bij asbestwerken</div>
+          <div class="prod-name"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> PBM bij asbestwerken</div>
           <div class="badge badge-preventie">PREVENTIE</div>
         </div>
         <div class="prod-sub">Welk PBM, welke overall en de dagelijkse controle — voor ploegbazen</div>
@@ -2771,7 +2777,7 @@ textarea.form-input{min-height:80px;resize:vertical}
             <div style="display:flex;flex-direction:column;gap:8px">
 
               <div style="border:1px solid #e6e8f5;border-radius:10px;padding:12px 13px">
-                <div style="font-size:14px;font-weight:700">😷 Adembescherming</div>
+                <div style="font-size:14px;font-weight:700"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Adembescherming</div>
                 <div style="font-size:13px;color:#444;line-height:1.5;margin-top:4px;word-break:break-word">Volgelaatsmasker GX-02, FFP3-filter, unit chemical 2F Asbest, rubberen luchtslang CA40x1/7"-CA410c1/7 90°</div>
                 <div style="font-size:12.5px;color:#3547C8;font-weight:600;margin-top:6px">Let op: persoonlijk masker, fit test verplicht — zie sectie 3</div>
               </div>
@@ -2783,13 +2789,13 @@ textarea.form-input{min-height:80px;resize:vertical}
               </div>
 
               <div style="border:1px solid #e6e8f5;border-radius:10px;padding:12px 13px">
-                <div style="font-size:14px;font-weight:700">🧤 Onderhandschoenen</div>
+                <div style="font-size:14px;font-weight:700"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Onderhandschoenen</div>
                 <div style="font-size:13px;color:#444;line-height:1.5;margin-top:4px">Nitril wegwerphandschoenen (HS.soft-star nitril PF blauw samurai)</div>
                 <div style="font-size:12.5px;color:#3547C8;font-weight:600;margin-top:6px">Let op: altijd onder de overhandschoenen</div>
               </div>
 
               <div style="border:1px solid #e6e8f5;border-radius:10px;padding:12px 13px">
-                <div style="font-size:14px;font-weight:700">🧤 Overhandschoenen</div>
+                <div style="font-size:14px;font-weight:700"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Overhandschoenen</div>
                 <div style="font-size:13px;color:#444;line-height:1.5;margin-top:4px">Chemisch resistent en snijbestendig (PSP 40-380)</div>
                 <div style="font-size:12.5px;color:#3547C8;font-weight:600;margin-top:6px">Let op: tweede paar, over het eerste</div>
               </div>
@@ -3137,7 +3143,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="docTerugNaarLijst()" id="doc-btn-back" aria-label="Terug">←</button>
     <div class="topbar-title" id="doc-topbar-title">Projectinformatie</div>
-    <span class="topbar-icon">📎</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg></span>
   </div>
 
   <!-- Stap 1: werf zoeken/kiezen -->
@@ -3146,7 +3152,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <input type="text" class="search-input" id="doc-zoek" placeholder="🔍 Zoek werf..." oninput="renderDocProjecten()" autocomplete="off">
     </div>
     <div class="filter-row" id="doc-periode-chips" style="flex-shrink:0;padding:10px 14px 8px">
-      <button class="chip active" onclick="setDocPeriodeFilter('alle',this)">📅 Alle werven</button>
+      <button class="chip active" onclick="setDocPeriodeFilter('alle',this)"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Alle werven</button>
       <button class="chip" onclick="setDocPeriodeFilter('actief',this)">🟢 Actief nu</button>
       <button class="chip" onclick="setDocPeriodeFilter('binnenkort',this)">🔵 Binnenkort</button>
     </div>
@@ -3186,13 +3192,13 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-documenten')" aria-label="Terug">←</button>
     <div class="topbar-title" id="pbv-topbar-title">Plaatsbezoek</div>
-    <span class="topbar-icon">🗺️</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
   </div>
   <div class="scroll-area" style="padding-top:64px">
     <div style="padding:0 16px">
       <div id="pbv-meta" style="font-size:12.5px;color:#888;margin-bottom:10px"></div>
       <div style="display:flex;gap:8px;margin-bottom:8px">
-        <button class="chip active" id="pbv-laag-straat" onclick="pbvZetKaartlaag('straat')">🗺️ Straat</button>
+        <button class="chip active" id="pbv-laag-straat" onclick="pbvZetKaartlaag('straat')"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> Straat</button>
         <button class="chip" id="pbv-laag-satelliet" onclick="pbvZetKaartlaag('satelliet')">🛰️ Satelliet</button>
       </div>
       <div id="pbv-map" style="height:320px;border-radius:12px;overflow:hidden;border:1px solid #eee"></div>
@@ -3220,7 +3226,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-swb-invullen">
   <div class="topbar">
     <button class="btn-back" onclick="terugVanSwbInvullen()" aria-label="Terug">←</button>
-    <div class="topbar-title">🦺 Startwerkbespreking</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Startwerkbespreking</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -3291,7 +3297,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-werfoplevering-invullen">
   <div class="topbar">
     <button class="btn-back" onclick="terugVanWoInvullen()" aria-label="Terug">←</button>
-    <div class="topbar-title">🏁 Werfoplevering</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg> Werfoplevering</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -3327,7 +3333,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Foto's <span style="font-weight:400;color:#999">(optioneel)</span></label>
         <div id="wo-foto-preview-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
         <label style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed #3547C8;border-radius:12px;background:#F7F8FF;cursor:pointer;font-size:14px;font-weight:600;color:#3547C8">
-          📷 Foto maken of kiezen
+          <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto maken of kiezen
           <input type="file" accept="image/*" multiple id="wo-foto-input" style="display:none" onchange="woVerwerkFotos(this)">
         </label>
         <div id="wo-foto-upload-status" style="font-size:12px;color:#888;margin-top:6px;text-align:center"></div>
@@ -3375,7 +3381,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-onkostennota">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">💶 Onkostennota</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h6M8 13.5h6"/></svg> Onkostennota</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -3438,7 +3444,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-startwerk-kies">
   <div class="topbar">
     <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">📅 Startwerkbespreking</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Startwerkbespreking</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
     <div style="padding:14px 14px 0">
@@ -3455,7 +3461,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-werfoplevering-kies">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">🏁 Werfoplevering</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg> Werfoplevering</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
     <div style="padding:14px 14px 0">
@@ -3471,7 +3477,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-lmra">
   <div class="topbar">
     <button class="btn-back" onclick="terugVanStartwerf('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">🦺 LMRA</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> LMRA</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
 
@@ -3541,7 +3547,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div class="form-group"><label class="form-label">Contactpersoon (werf)</label><input type="text" class="form-input" id="lmra-contactpersoon"></div>
 
       <div class="form-group">
-        <label class="form-label">✍️ Handtekening uitvoerder controle</label>
+        <label class="form-label"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Handtekening uitvoerder controle</label>
         <div style="position:relative;border:2px solid #3547C8;border-radius:12px;background:#fafafa;touch-action:none">
           <canvas id="aa-canvas-lmra-sig" style="display:block;width:100%;height:140px;border-radius:10px;cursor:crosshair"></canvas>
           <button onclick="aaWisCanvas('lmra-sig')" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:#888">✕ Wissen</button>
@@ -3579,7 +3585,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Tools herstel</div>
-    <span class="topbar-icon">🔧</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span>
   </div>
   <div class="scroll-area">
     <div class="form-pad">
@@ -3614,7 +3620,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Foto's <span style="font-weight:400;color:#999">(optioneel)</span></label>
         <div id="hs-foto-preview-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
         <label style="display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:2px dashed #3547C8;border-radius:12px;background:#F7F8FF;cursor:pointer;font-size:14px;font-weight:600;color:#3547C8">
-          📷 Foto maken of kiezen
+          <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto maken of kiezen
           <input type="file" accept="image/*" multiple style="display:none" onchange="hsVerwerkFotos(this)">
         </label>
         <div id="hs-foto-status" style="font-size:12px;color:#888;margin-top:6px;text-align:center"></div>
@@ -3627,7 +3633,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       </div>
 
       <div id="hs-fout" style="display:none;color:#A32D2D;font-size:13px;margin-bottom:8px;font-weight:600"></div>
-      <button type="button" id="hs-knop" onclick="hsOpslaan()" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">🔧 Defect melden</button>
+      <button type="button" id="hs-knop" onclick="hsOpslaan()" style="width:100%;padding:13px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg> Defect melden</button>
       <div id="hs-status" style="margin-top:10px"></div>
 
       <div id="hs-lijst-wrap" style="margin-top:20px;display:none">
@@ -3642,7 +3648,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-levering">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">📦 Levering</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg> Levering</div>
   </div>
   <div class="scroll-area" style="padding-top:64px">
     <div class="form-pad">
@@ -3654,7 +3660,7 @@ textarea.form-input{min-height:80px;resize:vertical}
           <select class="form-select" id="lv-project-select" onchange="onLvProjectSelect()" style="flex:1">
             <option value="">Kies werf...</option>
           </select>
-          <button onclick="toggleLvManualProject()" style="padding:11px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;white-space:nowrap;min-height:44px" id="btn-lv-manual-project">✏️ Vrij</button>
+          <button onclick="toggleLvManualProject()" style="padding:11px 12px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7;font-size:13px;cursor:pointer;white-space:nowrap;min-height:44px" id="btn-lv-manual-project"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> Vrij</button>
         </div>
         <input type="text" class="form-input" id="lv-project-manual" placeholder="Typ werfnaam..." style="margin-top:8px;display:none">
         <input type="hidden" id="lv-project" value="">
@@ -3669,7 +3675,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Foto('s) van de leveringbon</label>
         <div id="lv-foto-preview-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
         <label style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed #3547C8;border-radius:12px;background:#F7F8FF;cursor:pointer;font-size:14px;font-weight:600;color:#3547C8">
-          📷 Foto maken of kiezen
+          <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto maken of kiezen
           <input type="file" accept="image/*" multiple id="lv-foto-input" style="display:none" onchange="lvVerwerkFotos(this)">
         </label>
         <div id="lv-foto-upload-status" style="font-size:12px;color:#888;margin-top:6px;text-align:center"></div>
@@ -3705,7 +3711,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 <div class="screen" id="s-weeknieuws">
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
-    <div class="topbar-title">📰 Weeknieuws</div>
+    <div class="topbar-title"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg> Weeknieuws</div>
   </div>
   <div style="display:flex;flex-direction:column;flex:1;min-height:0">
     <div class="scroll-area">
@@ -3737,7 +3743,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div style="padding:16px 20px 12px;border-bottom:1px solid #eee;flex-shrink:0">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div>
-          <div style="font-size:11px;font-weight:700;color:#3547C8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">📰 Weeknieuws</div>
+          <div style="font-size:11px;font-weight:700;color:#3547C8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg> Weeknieuws</div>
           <div style="font-size:17px;font-weight:800;color:#1a1a2e" id="wn-popup-titel">Briefing</div>
           <div style="font-size:12px;color:#888;margin-top:2px" id="wn-popup-datum"></div>
         </div>
@@ -3753,13 +3759,13 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="sluitLevBevestigModal()">✕</button>
-    <div class="modal-title" style="margin-bottom:6px">📦 Levering bevestigen</div>
+    <div class="modal-title" style="margin-bottom:6px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg> Levering bevestigen</div>
     <div style="font-size:13px;color:#666;margin-bottom:16px" id="lev-bevestig-tekst"></div>
     <div class="form-group">
       <label class="form-label">Foto van de leveringbon <span style="font-weight:400;color:#999">(optioneel)</span></label>
       <div id="lev-bevestig-foto-preview" style="margin-bottom:8px"></div>
       <label style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed #3547C8;border-radius:12px;background:#F7F8FF;cursor:pointer;font-size:14px;font-weight:600;color:#3547C8">
-        📷 Foto maken of kiezen
+        <svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto maken of kiezen
         <input type="file" accept="image/*" id="lev-bevestig-foto-input" style="display:none" onchange="levBevestigVerwerkFoto(this)">
       </label>
     </div>
@@ -3773,7 +3779,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="modal-sheet" style="max-height:90vh;overflow-y:auto">
     <div class="modal-handle"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div class="modal-title" style="margin:0">📋 Samenvatting</div>
+      <div class="modal-title" style="margin:0"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg> Samenvatting</div>
       <button class="modal-close" onclick="closeSamenvatting()">✕</button>
     </div>
     <div style="font-size:13px;color:#888;margin-bottom:14px">Controleer onderstaande gegevens voor je verstuurt.</div>
@@ -3794,7 +3800,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="topbar">
     <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
     <div class="topbar-title">Beheer</div>
-    <span class="topbar-icon">🔐</span>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
   </div>
   <div class="scroll-area">
 
@@ -3809,7 +3815,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <label class="form-label">Wachtwoord</label>
         <input type="password" class="form-input" id="beheer-password" autocomplete="current-password">
       </div>
-      <button class="btn-primary" onclick="beheerLogin()">🔐 Inloggen</button>
+      <button class="btn-primary" onclick="beheerLogin()"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Inloggen</button>
       <div style="text-align:center;margin-top:10px">
         <span onclick="beheerWachtwoordVergeten()" style="font-size:12.5px;color:#3547C8;text-decoration:underline;cursor:pointer">Wachtwoord vergeten?</span>
       </div>
@@ -3865,8 +3871,8 @@ textarea.form-input{min-height:80px;resize:vertical}
       <button class="modal-close" onclick="closeBeheerEdit()">✕</button>
     </div>
     <div id="beheer-edit-fields"></div>
-    <button class="btn-primary btn-green" onclick="saveBeheerEdit()" style="margin-top:6px">💾 Opslaan</button>
-    <button class="btn-primary" id="beheer-edit-delete-btn" onclick="deleteBeheerEdit()" style="background:#A32D2D;margin-top:8px;display:none">🗑 Verwijderen</button>
+    <button class="btn-primary btn-green" onclick="saveBeheerEdit()" style="margin-top:6px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg> Opslaan</button>
+    <button class="btn-primary" id="beheer-edit-delete-btn" onclick="deleteBeheerEdit()" style="background:#A32D2D;margin-top:8px;display:none"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Verwijderen</button>
     <div id="beheer-edit-status" style="font-size:13px;color:#888;text-align:center;margin-top:10px"></div>
   </div>
 </div>
@@ -3876,7 +3882,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <div class="modal-title" style="margin:0">✨ Wat is er nieuw?</div>
+      <div class="modal-title" style="margin:0"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg> Wat is er nieuw?</div>
       <button class="modal-close" onclick="sluitUpdateVenster()">✕</button>
     </div>
     <div id="update-body"><!-- ingevuld via JS --></div>
@@ -3888,7 +3894,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="modal-sheet" style="max-height:85vh;overflow-y:auto">
     <div class="modal-handle"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <div class="modal-title" style="margin:0">📂 Opgeslagen dagregistraties</div>
+      <div class="modal-title" style="margin:0"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Opgeslagen dagregistraties</div>
       <button class="modal-close" onclick="closeRegConceptenLijst()">✕</button>
     </div>
     <div style="font-size:13px;color:#888;margin-bottom:12px">Tik op een concept om verder te werken waar je gebleven was.</div>
@@ -3900,7 +3906,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div class="modal-title" style="margin:0">⚙️ Instellingen</div>
+      <div class="modal-title" style="margin:0"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Instellingen</div>
       <button class="modal-close" onclick="closeSettings()">✕</button>
     </div>
     <div class="form-group">
@@ -3915,7 +3921,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <input type="text" class="form-input" id="s-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIs..." style="font-size:13px" autocomplete="off" autocorrect="off" autocapitalize="off">
       <div style="font-size:12px;color:#888;margin-top:4px">Settings → API → Project API keys → <strong>anon public</strong>. Nooit de service_role key gebruiken in deze app.</div>
     </div>
-    <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px">💾 Instellingen opslaan</button>
+    <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg> Instellingen opslaan</button>
     <button class="btn-primary" onclick="testConnection()" style="background:#555;margin-bottom:10px">🔗 Verbinding testen</button>
     <div id="settings-feedback" style="font-size:13px;color:#888;text-align:center;margin-top:4px"></div>
     <div style="margin-top:20px;padding-top:16px;border-top:1px solid #eee">
@@ -3934,10 +3940,10 @@ textarea.form-input{min-height:80px;resize:vertical}
      hoek van het venster te hangen. ── -->
 <div id="chatbot-wrap" style="position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:600px;height:0;z-index:210;pointer-events:none">
   <button id="chatbot-fab" onclick="chatbotTogglePanel()" aria-label="Hulp"
-    style="position:absolute;right:14px;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;background:#3547C8;color:#fff;border:none;font-size:19px;box-shadow:0 4px 14px rgba(20,30,80,.3);cursor:pointer;pointer-events:auto">💬</button>
+    style="position:absolute;right:14px;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;background:#3547C8;color:#fff;border:none;font-size:19px;box-shadow:0 4px 14px rgba(20,30,80,.3);cursor:pointer;pointer-events:auto"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   <div id="chatbot-panel" style="display:none;position:absolute;left:14px;right:14px;bottom:calc(122px + env(safe-area-inset-bottom,0px));max-height:min(60vh, calc(100dvh - 180px));background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(20,30,80,.28);overflow:hidden;flex-direction:column;pointer-events:auto">
     <div style="background:#1B2B7A;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
-      <div style="font-weight:700;font-size:14px">💬 Hulp</div>
+      <div style="font-weight:700;font-size:14px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Hulp</div>
       <button onclick="chatbotTogglePanel()" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer">✕</button>
     </div>
     <div style="padding:12px 16px;overflow-y:auto;flex:1">
