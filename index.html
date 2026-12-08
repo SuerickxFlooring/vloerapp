@@ -116,6 +116,16 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .nav-item .nl{font-size:10px;color:#888;font-weight:500}
 .nav-item.active .nl{color:#3547C8;font-weight:700}
 
+/* ── Nieuwe huisstijl: lijn-iconen + header met foto ──────── */
+.menu-btn .ico{font-size:0;color:var(--accent)}
+.menu-btn .ico svg{width:30px;height:30px}
+.ico svg,.ni svg,.mini-ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-item .ni{font-size:0;color:#8a90a8;display:flex;justify-content:center}
+.nav-item .ni svg{width:24px;height:24px}
+.nav-item.active .ni{color:#3547C8}
+.mini-ic{width:14px;height:14px;vertical-align:-2px;flex-shrink:0}
+.home-header{background:linear-gradient(135deg,rgba(19,32,92,.94),rgba(27,49,137,.86)),url(hero-referentie.jpg) center 55%/cover}
+
 /* ── Search & filters ────────────────────────────────── */
 .search-bar{padding:14px 14px 8px}
 .search-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #ddd;font-size:16px;background:#f7f7f7;color:#1a1a1a;outline:none;min-height:44px}
@@ -735,13 +745,13 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="scroll-area">
     <div id="mijn-dashboard" style="display:none;margin-bottom:14px"></div>
     <div class="project-pill" id="active-project-pill">
-      <div class="project-pill-lbl">🏗️ Alle actieve projecten</div>
+      <div class="project-pill-lbl"><svg class="mini-ic" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg> Alle actieve projecten</div>
       <div id="active-project-name" style="font-size:14px;line-height:1.6">Laden...</div>
     </div>
     <div id="weather-alert-wrap"></div>
     <div class="weather-box" onclick="refreshWeather()">
       <div class="weather-lbl">
-        <span>📍 LOKAAL WEER</span>
+        <span><svg class="mini-ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> LOKAAL WEER</span>
         <span class="weather-refresh" id="weather-time">Tik om te vernieuwen</span>
       </div>
       <div class="weather-grid" id="weather-grid">
@@ -752,53 +762,53 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div id="weather-desc" style="font-size:12px;color:#888;margin-top:8px;text-align:center"></div>
     </div>
     <div class="menu-grid">
-      <div class="menu-section-lbl">🚀 Nieuwe werf</div>
-      <button class="menu-btn" onclick="go('s-startwerf')"><div class="ico">🚀</div><div class="lbl">Start werf</div><div class="sub">Producten & voorbereiding</div></button>
+      <div class="menu-section-lbl">Nieuwe werf</div>
+      <button class="menu-btn" onclick="go('s-startwerf')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1 1-1.5 3-1.5 5 2 0 4-.5 5-1.5"/><path d="M9 15l-3-3c1-3 4-6 8-7l5-1-1 5c-1 4-4 7-7 8z"/><circle cx="15" cy="9" r="1.5"/></svg></div><div class="lbl">Start werf</div><div class="sub">Producten & voorbereiding</div></button>
 
-      <div class="menu-section-lbl">🔵 Elke dag</div>
-      <button class="menu-btn" onclick="go('s-lmra')"><div class="ico">🦺</div><div class="lbl">LMRA</div><div class="sub">Dagelijkse risicoanalyse</div></button>
-      <button class="menu-btn" onclick="go('s-registratie')"><div class="ico">📋</div><div class="lbl">Dagregistratie</div><div class="sub">Uren & materiaal</div></button>
+      <div class="menu-section-lbl">Elke dag</div>
+      <button class="menu-btn" onclick="go('s-lmra')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="lbl">LMRA</div><div class="sub">Dagelijkse risicoanalyse</div></button>
+      <button class="menu-btn" onclick="go('s-registratie')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><div class="lbl">Dagregistratie</div><div class="sub">Uren & materiaal</div></button>
 
-      <div class="menu-section-lbl">🏗️ Op de werf</div>
-      <button class="menu-btn" onclick="go('s-bestelling')"><div class="ico">📦</div><div class="lbl">Bestelling doorgeven</div><div class="sub">Materiaal bestellen voor de werf</div></button>
-      <button class="menu-btn" onclick="go('s-regiebon')"><div class="ico">🧾</div><div class="lbl">Regiebon</div><div class="sub">Materiaal & uren</div></button>
-      <button class="menu-btn" onclick="go('s-levering')"><div class="ico">📦</div><div class="lbl">Levering</div><div class="sub">Foto's van bestelling</div></button>
-      <button class="menu-btn" onclick="go('s-documenten')"><div class="ico">📎</div><div class="lbl">Projectinformatie</div><div class="sub">TRA & offertes</div></button>
-      <button class="menu-btn" onclick="openPlanning()"><div class="ico">📅</div><div class="lbl">Planning</div><div class="sub">Wie staat waar</div></button>
-      <button class="menu-btn" onclick="go('s-onkostennota')"><div class="ico">💶</div><div class="lbl">Onkostennota</div><div class="sub">Bon indienen</div></button>
+      <div class="menu-section-lbl">Op de werf</div>
+      <button class="menu-btn" onclick="go('s-bestelling')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/></svg></div><div class="lbl">Bestelling doorgeven</div><div class="sub">Materiaal bestellen voor de werf</div></button>
+      <button class="menu-btn" onclick="go('s-regiebon')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="lbl">Regiebon</div><div class="sub">Materiaal & uren</div></button>
+      <button class="menu-btn" onclick="go('s-levering')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><div class="lbl">Levering</div><div class="sub">Foto's van bestelling</div></button>
+      <button class="menu-btn" onclick="go('s-documenten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="lbl">Projectinformatie</div><div class="sub">TRA & offertes</div></button>
+      <button class="menu-btn" onclick="openPlanning()"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div class="lbl">Planning</div><div class="sub">Wie staat waar</div></button>
+      <button class="menu-btn" onclick="go('s-onkostennota')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h6M8 13.5h6"/></svg></div><div class="lbl">Onkostennota</div><div class="sub">Bon indienen</div></button>
 
-      <div class="menu-section-lbl">🏁 Vaste werfmomenten</div>
-      <button class="menu-btn" onclick="openStartwerkKiezer()"><div class="ico">📅</div><div class="lbl">Startwerk</div><div class="sub">Bij opstart werf</div></button>
-      <button class="menu-btn" onclick="openWerfopleveringKiezer()"><div class="ico">🏁</div><div class="lbl">Werfoplevering</div><div class="sub">Werf afronden</div></button>
-      <button class="menu-btn" onclick="go('s-aanrijding')"><div class="ico">🚨</div><div class="lbl">Aanrijding</div><div class="sub">Aanrijdingsformulier</div></button>
+      <div class="menu-section-lbl">Vaste werfmomenten</div>
+      <button class="menu-btn" onclick="openStartwerkKiezer()"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg></div><div class="lbl">Startwerk</div><div class="sub">Bij opstart werf</div></button>
+      <button class="menu-btn" onclick="openWerfopleveringKiezer()"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></div><div class="lbl">Werfoplevering</div><div class="sub">Werf afronden</div></button>
+      <button class="menu-btn" onclick="go('s-aanrijding')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><div class="lbl">Aanrijding</div><div class="sub">Aanrijdingsformulier</div></button>
 
-      <div class="menu-section-lbl">🔚 Na de werf</div>
-      <button class="menu-btn" onclick="go('s-retour')"><div class="ico">↩️</div><div class="lbl">Retour melden</div><div class="sub">Materiaal terug naar magazijn</div></button>
-      <button class="menu-btn" onclick="go('s-herstelling')"><div class="ico">🔧</div><div class="lbl">Tools herstel</div><div class="sub">Defecte tool of voertuig melden</div></button>
+      <div class="menu-section-lbl">Na de werf</div>
+      <button class="menu-btn" onclick="go('s-retour')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div><div class="lbl">Retour melden</div><div class="sub">Materiaal terug naar magazijn</div></button>
+      <button class="menu-btn" onclick="go('s-herstelling')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></div><div class="lbl">Tools herstel</div><div class="sub">Defecte tool of voertuig melden</div></button>
 
-      <div class="menu-section-lbl">🧰 Hulpmiddelen</div>
-      <button class="menu-btn" onclick="go('s-producten')"><div class="ico">📦</div><div class="lbl">Producten</div><div class="sub">Info & instructies</div></button>
-      <button class="menu-btn" onclick="go('s-berekening')"><div class="ico">🔢</div><div class="lbl">Berekening</div><div class="sub">Hoeveelheden</div></button>
-      <button class="menu-btn" onclick="go('s-handleidingen')"><div class="ico">📖</div><div class="lbl">Handleidingen</div><div class="sub">Toestellen & info</div></button>
+      <div class="menu-section-lbl">Hulpmiddelen</div>
+      <button class="menu-btn" onclick="go('s-producten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><div class="lbl">Producten</div><div class="sub">Info & instructies</div></button>
+      <button class="menu-btn" onclick="go('s-berekening')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><div class="lbl">Berekening</div><div class="sub">Hoeveelheden</div></button>
+      <button class="menu-btn" onclick="go('s-handleidingen')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="lbl">Handleidingen</div><div class="sub">Toestellen & info</div></button>
 
-      <div class="menu-section-lbl">🏢 Kantoor</div>
-      <button class="menu-btn" onclick="go('s-weeknieuws')"><div class="ico">📰</div><div class="lbl">Weeknieuws</div><div class="sub">Briefingen kantoor</div></button>
+      <div class="menu-section-lbl">Kantoor</div>
+      <button class="menu-btn" onclick="go('s-weeknieuws')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><div class="lbl">Weeknieuws</div><div class="sub">Briefingen kantoor</div></button>
     </div>
     <div class="sync-badge" id="sync-status">🔄 Data laden...</div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item active" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item active" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -1494,18 +1504,18 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div class="prod-list" id="prod-list"></div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item active"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item active"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -1517,18 +1527,18 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
   <div class="scroll-area"><div class="detail-pad" id="detail-body"></div></div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -1643,18 +1653,18 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
   </div>
 <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item active"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item active"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -1913,18 +1923,18 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item active"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item active"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -3107,18 +3117,18 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -3156,18 +3166,18 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
 
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -3549,18 +3559,18 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item active"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item active"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -3676,18 +3686,18 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item active"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item active"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -3706,18 +3716,18 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item active" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item active" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
@@ -3831,18 +3841,18 @@ textarea.form-input{min-height:80px;resize:vertical}
 
   </div>
   <div class="bottom-nav">
-    <button class="nav-item" onclick="go('s-home')"><div class="ni">🏠</div><span class="nl">Home</span></button>
-    <button class="nav-item" onclick="go('s-lmra')"><div class="ni">🦺</div><span class="nl">LMRA</span></button>
-    <button class="nav-item" onclick="go('s-registratie')"><div class="ni">📋</div><span class="nl">Registratie</span></button>
-    <button class="nav-item" onclick="go('s-documenten')"><div class="ni">📁</div><span class="nl">Projectinfo</span></button>
-    <button class="nav-item" onclick="go('s-levering')"><div class="ni">📦</div><span class="nl">Levering</span></button>
-    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni">🧾</div><span class="nl">Regiebon</span></button>
-    <button class="nav-item" onclick="openPlanning()"><div class="ni">📅</div><span class="nl">Planning</span></button>
-    <button class="nav-item" onclick="go('s-producten')"><div class="ni">📦</div><span class="nl">Producten</span></button>
-    <button class="nav-item" onclick="go('s-berekening')"><div class="ni">🔢</div><span class="nl">Berekening</span></button>
-    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni">📖</div><span class="nl">Handleidingen</span></button>
-    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni">📰</div><span class="nl">Weeknieuws</span></button>
-    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni">🚨</div><span class="nl">Aanrijding</span></button>
+    <button class="nav-item" onclick="go('s-home')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><span class="nl">Home</span></button>
+    <button class="nav-item" onclick="go('s-lmra')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="nl">LMRA</span></button>
+    <button class="nav-item" onclick="go('s-registratie')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></svg></div><span class="nl">Registratie</span></button>
+    <button class="nav-item" onclick="go('s-documenten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="nl">Projectinfo</span></button>
+    <button class="nav-item" onclick="go('s-levering')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><span class="nl">Levering</span></button>
+    <button class="nav-item" onclick="go('s-regiebon')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Regiebon</span></button>
+    <button class="nav-item" onclick="openPlanning()"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="nl">Planning</span></button>
+    <button class="nav-item" onclick="go('s-producten')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><span class="nl">Producten</span></button>
+    <button class="nav-item" onclick="go('s-berekening')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div><span class="nl">Berekening</span></button>
+    <button class="nav-item" onclick="go('s-handleidingen')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></div><span class="nl">Handleidingen</span></button>
+    <button class="nav-item" id="bnav-weeknieuws" onclick="go('s-weeknieuws')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12v16H7a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></div><span class="nl">Weeknieuws</span></button>
+    <button class="nav-item" onclick="go('s-aanrijding')"><div class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><span class="nl">Aanrijding</span></button>
   </div>
 </div>
 
