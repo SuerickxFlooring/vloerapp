@@ -607,17 +607,14 @@ textarea.form-input{min-height:80px;resize:vertical}
 #s-home .home-header{height:var(--head-h);min-height:0;background:linear-gradient(90deg,rgba(19,32,92,.9) 0%,rgba(19,32,92,.6) 45%,rgba(19,32,92,.1) 100%),url(hero-referentie.jpg) center calc(0px - var(--env-h))/max(100%,1400px) auto no-repeat}
 .app:has(#s-home.active) .env-banner{background:linear-gradient(90deg,rgba(19,32,92,.9) 0%,rgba(19,32,92,.6) 45%,rgba(19,32,92,.1) 100%),url(hero-referentie.jpg) center 0/max(100%,1400px) auto no-repeat;border-bottom-color:transparent}
 .app:has(#s-home.active) .env-banner button{background:rgba(255,255,255,.2) !important;color:#fff !important}
-#s-home .scroll-area{
-  background-color:transparent;
+#s-home .hero-zone{display:flow-root;padding-bottom:16px;
   background-image:
-    linear-gradient(180deg,rgba(255,255,255,0) 0%,#fff 100%),
+    linear-gradient(180deg,rgba(255,255,255,0) calc(100% - 22px),#fff 100%),
     linear-gradient(90deg,rgba(19,32,92,.9) 0%,rgba(19,32,92,.6) 45%,rgba(19,32,92,.1) 100%),
     url(hero-referentie.jpg);
-  background-position:0 calc(var(--hero-below) - 80px),0 0,center calc(0px - var(--env-h) - var(--head-h));
-  background-size:100% 80px,100% var(--hero-below),max(100%,1400px) auto;
-  background-repeat:no-repeat;
-  background-attachment:local;
-}
+  background-position:0 0,0 0,center calc(0px - var(--env-h) - var(--head-h));
+  background-size:100% 100%,100% 100%,max(100%,1400px) auto;
+  background-repeat:no-repeat}
 #s-home .project-pill{background:linear-gradient(135deg,rgba(19,32,92,.84),rgba(27,49,137,.76));-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
 #mijn-dashboard:not(:empty){background:rgba(255,255,255,.94);border-radius:14px;margin:14px 14px 0 !important;padding:10px 12px}
 </style>
@@ -771,10 +768,12 @@ textarea.form-input{min-height:80px;resize:vertical}
     <button onclick="go('s-beheer')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center" title="Beheer"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
   <div class="scroll-area">
+    <div class="hero-zone">
     <div id="mijn-dashboard" style="display:none;margin-bottom:14px"></div>
     <div class="project-pill" id="active-project-pill">
       <div class="project-pill-lbl"><svg class="mini-ic" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg> Alle actieve projecten</div>
       <div id="active-project-name" style="font-size:14px;line-height:1.6">Laden...</div>
+    </div>
     </div>
     <div id="weather-alert-wrap"></div>
     <div class="weather-box" onclick="refreshWeather()">
