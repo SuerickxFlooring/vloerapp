@@ -20,10 +20,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>WerfKompas Assistent — Suerickx Flooring</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <!-- Leaflet: alleen-lezen kaart voor het Plaatsbezoek-verslag uit WerfKompas Beheer -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script src="pdf-lib.min.js"></script>
 <style>
 .env-banner{background:#fff;border-bottom:1px solid #eef0f7;padding:6px 14px;flex-shrink:0;display:none !important}
@@ -4676,7 +4676,7 @@ async function pbvToonPlan(b) {
       await pdfjsLaden();
       const resp = await fetch(pub.publicUrl);
       const buf = await resp.arrayBuffer();
-      const doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const doc = await window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
       const page = await doc.getPage(1);
       const viewport = page.getViewport({ scale: 2 });
       const tmp = document.createElement('canvas');
@@ -4769,6 +4769,8 @@ function pdfjsLaden() {
   pdfjsGeladen = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js';
+    s.integrity = 'sha384-OemFRmhjDZwhIKuUld0HJozkF2YErsgDaCL41trxGQZt4/WgnopJQqQl2DvDZ07Z';
+    s.crossOrigin = 'anonymous';
     s.onload = () => {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';
       resolve();
@@ -4786,7 +4788,7 @@ async function pdfInlineRenderen(container, url) {
   container.innerHTML = '<div style="color:#bbb;text-align:center;padding:24px 0;font-size:13px">📰 Briefing laden...</div>';
   try {
     await pdfjsLaden();
-    const pdf = await window.pdfjsLib.getDocument(url).promise;
+    const pdf = await window.pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
     container.innerHTML = '';
     const breedte = container.clientWidth || 320;
     for (let p = 1; p <= pdf.numPages; p++) {
