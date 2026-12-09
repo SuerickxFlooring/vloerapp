@@ -623,11 +623,12 @@ textarea.form-input{min-height:80px;resize:vertical}
 .app:has(#s-home.active) .env-banner{position:relative;isolation:isolate;border-bottom-color:transparent}
 .app:has(#s-home.active) .env-banner::before{background:linear-gradient(90deg,rgba(19,32,92,.9) 0%,rgba(19,32,92,.6) 45%,rgba(19,32,92,.1) 100%),url(hero-referentie.jpg) center 0/max(100%,1400px) auto no-repeat}
 
-/* ── Weerblok: foto-achtergrond volgt het weer ──────────── */
+/* ── Weerblok: foto over het hele kader, waarden op glas-tegels ── */
 .weather-box{position:relative;overflow:hidden;isolation:isolate}
 .weather-box>*{position:relative;z-index:1}
-.weather-box[data-weer]{min-height:164px}
-.weather-box[data-weer]::before{content:"";position:absolute;top:0;bottom:0;right:0;height:100%;aspect-ratio:2/1;z-index:0;pointer-events:none;background:var(--weer-foto) center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+.weather-box[data-weer]{min-height:226px;border-color:transparent}
+.weather-box[data-weer]::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--weer-foto) center 42%/cover no-repeat}
+.weather-box[data-weer]::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,26,60,.28) 0,rgba(20,26,60,0) 38%,rgba(20,26,60,.22) 100%)}
 .weather-box[data-weer="zon"]{--weer-foto:url(weer/zon.jpg)}
 .weather-box[data-weer="wolkig"]{--weer-foto:url(weer/wolkig.jpg)}
 .weather-box[data-weer="bewolkt"]{--weer-foto:url(weer/bewolkt.jpg)}
@@ -637,9 +638,25 @@ textarea.form-input{min-height:80px;resize:vertical}
 .weather-box[data-weer="sneeuw"]{--weer-foto:url(weer/sneeuw.jpg)}
 .weather-box[data-weer="nacht"]{--weer-foto:url(weer/nacht.jpg)}
 .weather-box[data-weer="nacht-bewolkt"]{--weer-foto:url(weer/nacht-bewolkt.jpg)}
-.weather-box[data-weer] .weather-lbl>span{background:rgba(255,255,255,.8);border-radius:8px;padding:3px 9px}
-.weather-box[data-weer] .weather-grid{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-radius:12px;padding:10px 6px}
-.weather-box[data-weer] #weather-desc{width:fit-content;margin-left:auto !important;margin-right:auto !important;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.8);color:#3c4468 !important}
+.weather-box[data-weer] .weather-lbl{margin-bottom:56px}
+.weather-box[data-weer] .weather-lbl>span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 11px;color:#4f5679}
+.weather-box[data-weer] .weather-grid{gap:8px}
+.weather-box[data-weer] .weather-item{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:14px;padding:9px 4px;box-shadow:0 2px 10px rgba(20,26,60,.18)}
+.weather-box[data-weer] #weather-desc{width:fit-content;margin:10px auto 0 !important;padding:4px 13px;border-radius:999px;background:rgba(255,255,255,.88);color:#3c4468 !important}
+/* Beweging in de poort: regen, onweer en sneeuw */
+.weather-box>.weer-fx{position:absolute;z-index:0;left:56%;right:1%;top:22%;bottom:5%;overflow:hidden;pointer-events:none;opacity:0;border-radius:4px}
+.weer-fx::before,.weer-fx::after{content:"";position:absolute;inset:-25%}
+.weather-box[data-weer="regen"]>.weer-fx,.weather-box[data-weer="onweer"]>.weer-fx,.weather-box[data-weer="sneeuw"]>.weer-fx{opacity:1}
+.weather-box[data-weer="regen"] .weer-fx::before,.weather-box[data-weer="onweer"] .weer-fx::before{transform:rotate(11deg);animation:weerValt .7s linear infinite;
+  background-image:radial-gradient(ellipse 1.1px 11px at 50% 50%,rgba(235,242,255,.8) 40%,transparent 100%),radial-gradient(ellipse .9px 9px at 50% 50%,rgba(235,242,255,.6) 40%,transparent 100%),radial-gradient(ellipse .7px 7px at 50% 50%,rgba(235,242,255,.45) 40%,transparent 100%);
+  background-size:19px 41px,31px 53px,43px 67px;background-position:0 0,9px 0,17px 0}
+@keyframes weerValt{to{background-position:0 41px,9px 53px,17px 67px}}
+.weather-box[data-weer="onweer"] .weer-fx::after{background:#fff;opacity:0;animation:weerFlits 6s linear infinite}
+@keyframes weerFlits{0%,88%,100%{opacity:0}89%{opacity:.75}90.5%{opacity:.1}92%{opacity:.55}95%{opacity:0}}
+.weather-box[data-weer="sneeuw"] .weer-fx::before{background-image:radial-gradient(circle,#fff 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.8) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.65) .8px,transparent 1.3px);
+  background-size:23px 31px,17px 23px,13px 19px;background-position:0 0,5px 7px,3px 2px;animation:weerSneeuw 5s linear infinite}
+@keyframes weerSneeuw{to{background-position:23px 62px,-17px 46px,13px 38px}}
+@media (prefers-reduced-motion:reduce){.weer-fx::before,.weer-fx::after{animation:none !important}}
 </style>
 </head>
 <body>
@@ -800,6 +817,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     </div>
     <div id="weather-alert-wrap"></div>
     <div class="weather-box" onclick="refreshWeather()">
+      <i class="weer-fx" aria-hidden="true"></i>
       <div class="weather-lbl">
         <span><svg class="mini-ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> LOKAAL WEER</span>
         <span class="weather-refresh" id="weather-time">Tik om te vernieuwen</span>
