@@ -846,15 +846,15 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div class="menu-section-lbl">Op de werf</div>
       <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:70%" onclick="go('s-bestelling')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/></svg></div><div class="lbl">Bestelling doorgeven</div><div class="sub">Materiaal bestellen voor de werf</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/regiebon.jpg);--fx:55%" onclick="go('s-regiebon')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="lbl">Regiebon</div><div class="sub">Materiaal & uren</div></button>
-      <button class="menu-btn" onclick="go('s-levering')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><div class="lbl">Levering</div><div class="sub">Foto's van bestelling</div></button>
-      <button class="menu-btn" onclick="go('s-documenten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="lbl">Projectinformatie</div><div class="sub">TRA & offertes</div></button>
+      <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:10%" onclick="go('s-levering')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><div class="lbl">Levering</div><div class="sub">Foto's van bestelling</div></button>
+      <button class="menu-btn foto" style="--foto:url(tegels/berekening.jpg);--fx:8%" onclick="go('s-documenten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="lbl">Projectinformatie</div><div class="sub">TRA & offertes</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/planning.jpg);--fx:95%" onclick="openPlanning()"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div class="lbl">Planning</div><div class="sub">Wie staat waar</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/onkostennota.jpg);--fx:40%" onclick="go('s-onkostennota')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h6M8 13.5h6"/></svg></div><div class="lbl">Onkostennota</div><div class="sub">Bon indienen</div></button>
 
       <div class="menu-section-lbl">Vaste werfmomenten</div>
       <button class="menu-btn foto" style="--foto:url(tegels/startwerk.jpg);--fx:90%" onclick="openStartwerkKiezer()"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg></div><div class="lbl">Startwerk</div><div class="sub">Bij opstart werf</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/werfoplevering.jpg);--fx:80%" onclick="openWerfopleveringKiezer()"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></div><div class="lbl">Werfoplevering</div><div class="sub">Werf afronden</div></button>
-      <button class="menu-btn" onclick="go('s-aanrijding')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><div class="lbl">Aanrijding</div><div class="sub">Aanrijdingsformulier</div></button>
+      <button class="menu-btn foto" style="--foto:url(tegels/startwerf.jpg);--fx:40%" onclick="go('s-aanrijding')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></div><div class="lbl">Aanrijding</div><div class="sub">Aanrijdingsformulier</div></button>
 
       <div class="menu-section-lbl">Na de werf</div>
       <button class="menu-btn foto" style="--foto:url(tegels/retour.jpg);--fx:35%" onclick="go('s-retour')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div><div class="lbl">Retour melden</div><div class="sub">Materiaal terug naar magazijn</div></button>
@@ -1075,6 +1075,13 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div class="form-group">
         <label class="form-label">Opmerking (optioneel)</label>
         <input type="text" class="form-input" id="best-opmerking" placeholder="Bv. dringend, leveren voor vrijdag">
+      </div>
+
+      <!-- Enkel kantoor/beheer (zoals "Voor welke ploegbaas?"): offerte van de leverancier. Komt in Beheer
+           bij het project en bij deze bestelling; ploegbazen zien ze nergens (zie bestUploadOfferte). -->
+      <div class="form-group" id="best-offerte-groep" style="display:none">
+        <label class="form-label">Offerte (optioneel) <span style="font-weight:400;color:#aaa">— enkel zichtbaar voor kantoor</span></label>
+        <input type="file" class="form-input" id="best-offerte" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/*">
       </div>
 
       <div id="best-fout" style="display:none;color:#A32D2D;font-size:13px;margin-bottom:8px;font-weight:600"></div>
@@ -9302,6 +9309,8 @@ function initBestelling() {
   document.getElementById('best-naam-manueel').value = '';
   document.getElementById('best-bestemming-groep').style.display = mij ? 'none' : '';
   document.getElementById('best-bestemming').value = 'werf';
+  document.getElementById('best-offerte-groep').style.display = mij ? 'none' : '';
+  document.getElementById('best-offerte').value = '';
   bestVulNaamDropdown(mij ? mij.naam : (beheerIngelogd && beheerUser ? naamUitEmail(beheerUser.email) : ''));
   document.getElementById('best-fout').style.display = 'none';
   document.getElementById('best-status').innerHTML = '';
@@ -9506,6 +9515,23 @@ async function bestVerstuur(b) {
   if (error) throw error;
 }
 
+// Offerte bij een doorgegeven bestelling (enkel kantoor). Gaat via de edge function 'bestelling-offerte'
+// van Beheer: toestelcontrole + de bestelling moet al bij kantoor binnen zijn. Het bestand wordt een
+// INTERNE bijlage (nooit zichtbaar voor ploegbazen) bij het project en bij de bestelrijen.
+// shortcut: bij een nog niet verstuurde bestelling blijft het bestand enkel in het geheugen; pas de pagina
+// ondertussen opnieuw, dan moet de offerte in Beheer bij de bestelling toegevoegd worden.
+const bestOfferteWacht = {};
+async function bestUploadOfferte(timestamp, teamleader, file) {
+  const fd = new FormData();
+  fd.append('toestel_id', toestelId());
+  fd.append('teamleader', teamleader || '');
+  fd.append('client_timestamp', timestamp);
+  fd.append('file', file, file.name);
+  const r = await fetch(COCKPIT_SUPABASE_URL + '/functions/v1/bestelling-offerte', { method: 'POST', headers: { apikey: COCKPIT_SUPABASE_KEY }, body: fd });
+  let j = {}; try { j = await r.json(); } catch (e) { /* geen JSON */ }
+  if (!r.ok || !j.ok) throw new Error(j.error || ('Uploaden mislukt (' + r.status + ')'));
+}
+
 async function bestOpslaan() {
   const fout = document.getElementById('best-fout');
   const toonFout = t => { fout.textContent = t; fout.style.display = 'block'; };
@@ -9532,12 +9558,18 @@ async function bestOpslaan() {
     opmerking: document.getElementById('best-opmerking').value.trim(), items, _synced: false,
   };
   const lijst = bestLaad(); lijst.push(b); bestBewaar(lijst);
+  const offerteInput = document.getElementById('best-offerte');
+  const offerteBestand = offerteInput && offerteInput.offsetParent !== null && offerteInput.files && offerteInput.files[0] ? offerteInput.files[0] : null;
   const status = document.getElementById('best-status');
   status.innerHTML = '<div style="color:#888;font-size:14px">⏳ Doorsturen…</div>';
   try {
     await bestVerstuur(b);
     bestMarkSynced([b.id]);
     status.innerHTML = '<div style="background:#EAF3DE;border-radius:8px;padding:10px 12px;color:#3B6D11;font-weight:600">✅ Bestelling doorgegeven aan kantoor (' + items.length + ' product' + (items.length === 1 ? '' : 'en') + ')</div>';
+    if (offerteBestand) {
+      try { await bestUploadOfferte(b.timestamp, teamleader, offerteBestand); status.innerHTML += '<div style="margin-top:6px;color:#3B6D11;font-size:13px">🧾 Offerte toegevoegd (enkel zichtbaar voor kantoor)</div>'; }
+      catch (e) { status.innerHTML += '<div style="margin-top:6px;color:#A32D2D;font-size:13px">❌ Offerte niet toegevoegd: ' + escapeHtml(e.message || 'onbekende fout') + '. Voeg ze toe bij de bestelling in Beheer.</div>'; }
+    }
   } catch (e) {
     console.warn('[Bestelling] Doorsturen mislukt:', e.message);
     // Enkel écht offline toont de (correcte) "wacht op verbinding"-melding — anders
@@ -9547,12 +9579,14 @@ async function bestOpslaan() {
     // _laatsteFout wordt ook door de kaart in "Mijn bestellingen" hieronder gebruikt —
     // anders bleef die kaart altijd "wacht op verbinding" tonen, ook bij een echte fout.
     if (navigator.onLine) bestZetLaatsteFout(b.id, e.message || 'onbekende fout');
+    if (offerteBestand) bestOfferteWacht[b.timestamp] = { file: offerteBestand, teamleader };
     status.innerHTML = navigator.onLine
       ? `<div style="background:#FDECEA;border-radius:8px;padding:10px 12px;color:#A32D2D;font-weight:600">❌ Versturen mislukt: ${escapeHtml(e.message || 'onbekende fout')}<br><span style="font-weight:400;font-size:12.5px">De bestelling blijft bewaard en wordt automatisch opnieuw geprobeerd.</span></div>`
       : '<div style="background:#FFF8EC;border-radius:8px;padding:10px 12px;color:#3547C8">📴 Opgeslagen op toestel. Wordt doorgestuurd zodra er verbinding is.</div>';
   }
   document.getElementById('best-lijnen').innerHTML = ''; bestVoegLijnToe();
   document.getElementById('best-opmerking').value = '';
+  if (offerteInput) offerteInput.value = '';
   bestRenderLijst();
 }
 
@@ -9579,6 +9613,12 @@ async function bestResync() {
     }
   }
   if (gesynct.length || fouten) { bestMarkSynced(gesynct); bestRenderLijst(); }
+  for (const b of open) {
+    const w = bestOfferteWacht[b.timestamp];
+    if (!w || !gesynct.includes(b.id)) continue;
+    try { await bestUploadOfferte(b.timestamp, w.teamleader, w.file); delete bestOfferteWacht[b.timestamp]; }
+    catch (e) { console.warn('[Bestelling] Offerte uploaden mislukt:', e.message); }
+  }
 }
 
 // Kantoor-status per inzending (rijen met dezelfde client_timestamp). Los van de
