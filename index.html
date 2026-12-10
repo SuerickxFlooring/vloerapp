@@ -12081,6 +12081,7 @@ function openSwbInvullen(projectId, bijlage) {
   document.getElementById('swb-uitgevoerd-door').value = '';
   swbStapNr = 0;
   renderSwbInhoud();
+  swbQuizStart();
   swbInitDeelnemers();
   go('s-swb-invullen');
   updateSwbNav();
@@ -12392,11 +12393,109 @@ function renderSwbInhoud() {
 
     <div style="background:#FDECEA;border-left:4px solid #A32D2D;border-radius:8px;padding:10px;font-size:12.5px;color:#A32D2D;font-weight:700;margin-bottom:6px">🛑 STOP: als het niet veilig kan, dan doen we het niet!</div>
 
-    <label style="display:flex;align-items:flex-start;gap:10px;margin-top:18px;padding:12px;background:#fff;border:1.5px solid #3547C8;border-radius:12px;cursor:pointer">
+    <div id="swb-quiz" style="margin-top:18px"></div>
+
+    <label id="swb-gelezen-label" style="display:flex;align-items:flex-start;gap:10px;margin-top:18px;padding:12px;background:#fff;border:1.5px solid #3547C8;border-radius:12px;cursor:pointer">
       <input type="checkbox" id="swb-gelezen-check" style="width:20px;height:20px;flex-shrink:0;margin-top:1px" onchange="updateSwbNav()">
       <span style="font-size:13px;font-weight:600;color:#1a1a2e">Ik heb deze instructies samen met de ploeg gelezen en begrepen.</span>
     </label>
   `;
+}
+
+// ── Mini-test na het lezen (1–2 min, enkel tikken) ───────────────────────────
+// 5 meerkeuzevragen: 3 over de risico's van dít project (hoogste R eerst), 2 uit de algemene
+// regels hierboven (alle 5 algemeen als de werf geen taakspecifieke risico's heeft). Fout antwoorden is geen drama: de app toont meteen
+// het juiste antwoord + uitleg, zodat de ploeg het samen bespreekt. Het vinkje "gelezen en
+// begrepen" wordt pas actief als alle vragen beantwoord zijn.
+// shortcut: de score wordt niet bewaard (submit_swb zit in de Assistent-databank, buiten bereik);
+// bewaren kan later via een extra veld in submit_swb.
+let swbQuiz = null;
+function swbHussel(lijst) { const b = lijst.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+const SWB_QUIZ_ALGEMEEN = [
+  { v: 'Wanneer vul je de LMRA in?', juist: 'Vóór de start van de dagtaak', fout: ['Op het einde van de dag', 'Enkel als er iets misloopt'], uitleg: 'LMRA op papier vóór de start van de dagtaak — en STOP-DENK-DOE vóór elke handeling.' },
+  { v: 'Vanaf welk geluidsniveau is gehoorbescherming verplicht?', juist: '85 dB', fout: ['100 dB', 'Nooit, dat kies je zelf'], uitleg: 'Gehoorbescherming heb je altijd bij, verplicht vanaf 85 dB.' },
+  { v: 'Iets kan niet veilig uitgevoerd worden. Wat doe je?', juist: 'Stoppen en melden', fout: ['Snel afwerken en achteraf melden', 'Gewoon verder, de klant wacht'], uitleg: 'STOP: als het niet veilig kan, dan doen we het niet.' },
+  { v: 'Er gebeurt een bijna-incident. Wat doe je?', juist: 'Meteen melden (klant + GS-verantwoordelijke)', fout: ['Niets, er is niemand gewond', 'Later eens vermelden'], uitleg: 'Incidenten én bijna-incidenten, onveilige situaties en klachten meld je meteen.' },
+  { v: 'Wat moet iedereen gevolgd hebben vóór de start bij de klant?', juist: 'De poortfilm / veiligheidsintroductie', fout: ['Niets, dat is voor de ploegbaas', 'Enkel de LMRA'], uitleg: 'De poortfilm met veiligheidsintroductie volgt iedereen vóór de start van de werken.' },
+  { v: 'Welke PBM draag je altijd op de werf?', juist: 'Helm met kinriem, veiligheidsbril, S3-schoenen, fluokledij', fout: ['Enkel veiligheidsschoenen', 'Een helm enkel bij werken in de hoogte'], uitleg: 'Zie de verplichte PBM hierboven: altijd, niet enkel bij bepaalde werken.' },
+  { v: 'Mag je starten zonder geldige werkvergunning?', juist: 'Nee, eerst de vergunning in orde', fout: ['Ja, als de klant mondeling akkoord gaat', 'Ja, voor kleine werken'], uitleg: 'Werkvergunningen (en vuurvergunningen) zijn in orde vóór de start.' },
+  { v: 'Hoe laat je de werkplek achter?', juist: 'Zuiver en veilig: openingen af, zone afgespannen, afval weg', fout: ['Zoals hij is, de klant ruimt op', 'Enkel het grove afval weg'], uitleg: 'Housekeeping: zuiver en veilig achterlaten.' },
+];
+function swbQuizVragen() {
+  // 3 vragen over de risico's van déze werf (hoogste R eerst), 2 algemene. Heeft de werf minder
+  // dan 3 risico's, dan volgen extra vragen over het gevolg/gevaar van diezelfde risico's.
+  const risico = (swbState.hoogRisico || []).filter(r => r && r.act && r.preventie)
+    .sort((a, b) => (parseFloat(b.r) || 0) - (parseFloat(a.r) || 0));
+  // Maatregelen zijn vaak lang ("A + B + C + …"): in de knoppen enkel de eerste twee onderdelen,
+  // de volledige maatregel staat in de uitleg na het antwoorden.
+  const kort = t => String(t || '').split(' + ').slice(0, 2).join(' + ');
+  const typen = {
+    maatregel: { veld: r => kort(r.preventie), vraag: r => `Welke maatregel geldt bij: ${r.act} (${r.bron || 'gevaar'})?`,
+      fout: ['Geen extra maatregel nodig — gewoon opletten', 'Enkel de ploegbaas moet dit weten', 'Pas bekijken als er iets misloopt'],
+      uitleg: r => `Volledige maatregel: ${r.preventie}. Gevolg als het misloopt: ${r.gevolg || '—'}.` },
+    gevolg: { veld: r => r.gevolg, vraag: r => `Wat kan er gebeuren bij ${r.act} (${r.bron || 'gevaar'}) als de maatregel niet gevolgd wordt?`,
+      fout: ['Niets ernstigs — hooguit wat hinder', 'Enkel schade aan materiaal of machines'],
+      uitleg: r => `Daarom: ${r.preventie}.` },
+    gevaar: { veld: r => r.bron, vraag: r => `Wat is het grootste gevaar bij: ${r.act}?`,
+      fout: ['Er is geen specifiek gevaar bij deze taak', 'Enkel vertraging van de werken'],
+      uitleg: r => `Gevolg: ${r.gevolg || '—'}. Maatregel: ${r.preventie}.` },
+  };
+  const maakVraag = (r, type) => {
+    const t = typen[type];
+    const juist = t.veld(r);
+    if (!juist) return null;
+    const anderen = [...new Set(risico.map(t.veld).filter(x => x && x !== juist))];
+    return { v: t.vraag(r), juist, fout: [...swbHussel(anderen).slice(0, 1), ...swbHussel(t.fout)].slice(0, 2), uitleg: t.uitleg(r) };
+  };
+  const specifiek = [];
+  if (risico.length) {
+    // Willekeurig uit de 6 hoogste risico's (sommige werven hebben er 30+): telkens relevante, maar
+    // niet altijd dezelfde vragen. Eerst de maatregel per risico, dan aanvullen met gevolg en gevaar.
+    const top = swbHussel(risico.slice(0, 6));
+    const kandidaten = [...top.map(r => [r, 'maatregel']), ...top.map(r => [r, 'gevolg']), ...top.map(r => [r, 'gevaar'])];
+    for (const [r, type] of kandidaten) {
+      if (specifiek.length >= 3) break;
+      const q = maakVraag(r, type);
+      if (q && !specifiek.some(x => x.v === q.v)) specifiek.push(q);
+    }
+  }
+  const algemeen = swbHussel(SWB_QUIZ_ALGEMEEN).slice(0, 5 - specifiek.length);
+  return [...specifiek, ...algemeen].map(q => { const opties = swbHussel([q.juist, ...q.fout]); return { v: q.v, opties, juist: opties.indexOf(q.juist), uitleg: q.uitleg }; });
+}
+function swbQuizStart() { swbQuiz = { vragen: swbQuizVragen(), antwoorden: [] }; swbQuizRender(); }
+function swbQuizKies(i, o) { if (!swbQuiz || swbQuiz.antwoorden[i] != null) return; swbQuiz.antwoorden[i] = o; swbQuizRender(); }
+function swbQuizKlaar() { return !!swbQuiz && swbQuiz.vragen.every((_, i) => swbQuiz.antwoorden[i] != null); }
+function swbQuizRender() {
+  const el = document.getElementById('swb-quiz');
+  if (!el || !swbQuiz) return;
+  const q = swbQuiz, aantal = q.vragen.length;
+  const beantwoord = q.vragen.filter((_, i) => q.antwoorden[i] != null).length;
+  const goed = q.vragen.filter((v, i) => q.antwoorden[i] === v.juist).length;
+  const volgende = q.vragen.findIndex((_, i) => q.antwoorden[i] == null);
+  const vraagHtml = (v, i) => {
+    const a = q.antwoorden[i];
+    const knoppen = v.opties.map((o, oi) => {
+      let stijl = 'background:#fff;border:1.5px solid #dfe3f2;color:#1a1a2e';
+      if (a != null && oi === v.juist) stijl = 'background:#EAF3DE;border:1.5px solid #3B6D11;color:#2c5410;font-weight:700';
+      else if (a === oi) stijl = 'background:#FDECEA;border:1.5px solid #A32D2D;color:#A32D2D';
+      return `<button type="button" onclick="swbQuizKies(${i},${oi})" ${a != null ? 'disabled' : ''} style="display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-top:6px;border-radius:10px;font-size:13.5px;line-height:1.35;cursor:${a != null ? 'default' : 'pointer'};${stijl}">${escapeHtml(o)}</button>`;
+    }).join('');
+    const feedback = a == null ? '' : `<div style="margin-top:8px;font-size:12.5px;padding:8px 10px;border-radius:8px;${a === v.juist ? 'background:#EAF3DE;color:#2c5410' : 'background:#FFF4E5;color:#8a4b00'}"><strong>${a === v.juist ? '✓ Juist.' : '✗ Niet juist — bespreek het even samen.'}</strong> ${escapeHtml(v.uitleg)}</div>`;
+    return `<div style="background:#f7f8fc;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:11.5px;color:#888;font-weight:700">VRAAG ${i + 1} VAN ${aantal}</div><div style="font-weight:700;font-size:14px;margin-top:3px">${escapeHtml(v.v)}</div>${knoppen}${feedback}</div>`;
+  };
+  const zichtbaar = q.vragen.map((v, i) => (q.antwoorden[i] != null || i === volgende) ? vraagHtml(v, i) : '').join('');
+  const klaar = swbQuizKlaar();
+  el.innerHTML = `
+    <div style="font-weight:800;font-size:14px;margin:6px 0 4px">🧠 Mini-test — samen met de ploeg</div>
+    <div style="font-size:12px;color:#777;margin-bottom:10px">${aantal} korte vragen, enkel tikken (± 1–2 min). ${beantwoord ? `${beantwoord}/${aantal} beantwoord.` : ''}</div>
+    ${zichtbaar}
+    ${klaar ? `<div style="background:${goed === aantal ? '#EAF3DE' : '#EEF0FC'};border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;color:${goed === aantal ? '#2c5410' : '#3547C8'}">${goed === aantal ? '🎉' : '👍'} ${goed} van ${aantal} goed${goed === aantal ? ' — perfect!' : ' — de juiste antwoorden staan hierboven.'}
+      <button type="button" onclick="swbQuizStart()" style="display:block;margin-top:8px;background:none;border:none;color:#3547C8;font-size:12.5px;font-weight:600;cursor:pointer;padding:0">↻ Andere vragen</button></div>` : ''}`;
+  const check = document.getElementById('swb-gelezen-check');
+  const label = document.getElementById('swb-gelezen-label');
+  if (check) { check.disabled = !klaar; if (!klaar) check.checked = false; }
+  if (label) { label.style.opacity = klaar ? '1' : '.5'; label.title = klaar ? '' : 'Doe eerst de mini-test hierboven'; }
+  updateSwbNav();
 }
 
 function renderSwbSamenvatting() {
@@ -12409,6 +12508,7 @@ function renderSwbSamenvatting() {
         <div><strong>Datum:</strong> ${escapeHtml(document.getElementById('swb-datum').value)}</div>
         <div><strong>Uitgevoerd door:</strong> ${escapeHtml(document.getElementById('swb-uitgevoerd-door').value)}</div>
         <div><strong>Deelnemers (${swbDeelnemers.length}):</strong> ${namen.length ? escapeHtml(namen.join(', ')) : '—'}</div>
+        ${swbQuizKlaar() ? `<div><strong>Mini-test:</strong> ${swbQuiz.vragen.filter((v, i) => swbQuiz.antwoorden[i] === v.juist).length} van ${swbQuiz.vragen.length} goed</div>` : ''}
       </div>
     </div>`;
 }
