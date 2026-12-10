@@ -4039,8 +4039,14 @@ textarea.form-input{min-height:80px;resize:vertical}
    display:none hierboven) — dan hoeft de chatbot-knop niet langer plaats te
    laten voor de verdwenen navigatiebalk. */
 @media (min-width:1024px){
-  #chatbot-fab{bottom:20px!important}
-  #chatbot-panel{bottom:76px!important}
+  /* Op een breed scherm vult de app de ruimte naast de zijbalk: de knop en het paneel
+     horen dan rechtsonder in die ruimte, niet aan een gecentreerd kader van 600px. */
+  #chatbot-wrap{left:220px!important;right:0!important;transform:none!important;width:auto!important;max-width:none!important}
+  #chatbot-fab{bottom:20px!important;right:24px!important}
+  #chatbot-panel{bottom:76px!important;left:auto!important;right:24px!important;width:min(420px, calc(100% - 48px))}
+}
+@media (min-width:1400px){
+  #chatbot-wrap{left:240px!important}
 }
 </style>
 
