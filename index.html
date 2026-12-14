@@ -12407,8 +12407,8 @@ function renderSwbInhoud() {
 // regels hierboven (alle 5 algemeen als de werf geen taakspecifieke risico's heeft). Fout antwoorden is geen drama: de app toont meteen
 // het juiste antwoord + uitleg, zodat de ploeg het samen bespreekt. Het vinkje "gelezen en
 // begrepen" wordt pas actief als alle vragen beantwoord zijn.
-// shortcut: de score wordt niet bewaard (submit_swb zit in de Assistent-databank, buiten bereik);
-// bewaren kan later via een extra veld in submit_swb.
+// De antwoorden gaan na het versturen naar de edge function 'swb-test' van Beheer (aparte tabel,
+// los van de startwerkbespreking zelf); mislukt dat, dan blijft het in de wachtrij tot de volgende keer.
 let swbQuiz = null;
 function swbHussel(lijst) { const b = lijst.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 const SWB_QUIZ_ALGEMEEN = [
@@ -12461,6 +12461,25 @@ function swbQuizVragen() {
   }
   const algemeen = swbHussel(SWB_QUIZ_ALGEMEEN).slice(0, 5 - specifiek.length);
   return [...specifiek, ...algemeen].map(q => { const opties = swbHussel([q.juist, ...q.fout]); return { v: q.v, opties, juist: opties.indexOf(q.juist), uitleg: q.uitleg }; });
+}
+const SWB_TEST_WACHT = 'swb_test_wacht';
+async function swbTestStuur(p) {
+  const r = await fetch(COCKPIT_SUPABASE_URL + '/functions/v1/swb-test', { method: 'POST', headers: { apikey: COCKPIT_SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...p, toestel_id: toestelId() }) });
+  if (!r.ok && r.status >= 400 && r.status < 500 && r.status !== 403) return; // ongeldig: niet opnieuw proberen
+  if (!r.ok) throw new Error('swb-test ' + r.status);
+}
+async function swbTestVerwerk(nieuw) {
+  let wacht = []; try { wacht = JSON.parse(localStorage.getItem(SWB_TEST_WACHT) || '[]'); } catch (e) { wacht = []; }
+  if (nieuw) wacht.push(nieuw);
+  const over = [];
+  for (const p of wacht.slice(-20)) { try { await swbTestStuur(p); } catch (e) { over.push(p); } }
+  try { localStorage.setItem(SWB_TEST_WACHT, JSON.stringify(over)); } catch (e) { /* vol */ }
+}
+function swbTestPayload(payload) {
+  if (!swbQuizKlaar()) return null;
+  return { client_timestamp: payload.client_timestamp, cockpit_project_id: payload.cockpit_project_id, project: payload.project,
+    datum_uitvoering: payload.datum_uitvoering, ingevuld_door: payload.uitgevoerd_door,
+    vragen: swbQuiz.vragen.map((v, i) => ({ vraag: v.v, opties: v.opties, gekozen: swbQuiz.antwoorden[i], juist: v.juist, uitleg: v.uitleg })) };
 }
 function swbQuizStart() { swbQuiz = { vragen: swbQuizVragen(), antwoorden: [] }; swbQuizRender(); }
 function swbQuizKies(i, o) { if (!swbQuiz || swbQuiz.antwoorden[i] != null) return; swbQuiz.antwoorden[i] = o; swbQuizRender(); }
@@ -12548,6 +12567,7 @@ async function submitSwb() {
   try {
     const { data, error } = await sb.rpc('submit_swb', { p: payload });
     if (error) throw error;
+    swbTestVerwerk(swbTestPayload(payload)).catch(() => {}); // mini-test apart bewaren; nooit het versturen blokkeren
     statusEl.innerHTML = '<div class="ok-box">✅ Startwerkbespreking verstuurd! Beschikbaar in WerfKompas Beheer.</div>';
     setTimeout(() => { terugVanSwbInvullen(); }, 2200);
   } catch(e) {
