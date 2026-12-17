@@ -733,6 +733,9 @@ textarea.form-input{min-height:80px;resize:vertical}
   <div class="sidebar-nav-item" id="snav-herstelling" onclick="goDesktop('s-herstelling')">
     <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span> Tools herstel
   </div>
+  <div class="sidebar-nav-item" id="snav-gereedschap" onclick="goDesktop('s-gereedschap')">
+    <span class="s-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span> Gereedschap
+  </div>
 
   <div class="sidebar-section-lbl"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg> Hulpmiddelen</div>
   <div class="sidebar-nav-item" id="snav-producten" onclick="goDesktop('s-producten')">
@@ -859,6 +862,7 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div class="menu-section-lbl">Na de werf</div>
       <button class="menu-btn foto" style="--foto:url(tegels/retour.jpg);--fx:35%" onclick="go('s-retour')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div><div class="lbl">Retour melden</div><div class="sub">Materiaal terug naar magazijn</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/herstel.jpg);--fx:55%" onclick="go('s-herstelling')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></div><div class="lbl">Tools herstel</div><div class="sub">Defecte tool of voertuig melden</div></button>
+      <button class="menu-btn foto" style="--foto:url(tegels/herstel.jpg);--fx:15%" onclick="go('s-gereedschap')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div><div class="lbl">Gereedschap</div><div class="sub">Toestel scannen</div></button>
 
       <div class="menu-section-lbl">Hulpmiddelen</div>
       <button class="menu-btn foto" style="--foto:url(tegels/producten.jpg);--fx:60%" onclick="go('s-producten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div><div class="lbl">Producten</div><div class="sub">Info & instructies</div></button>
@@ -3719,6 +3723,38 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
 </div>
 
+<!-- ══ GEREEDSCHAP — QR scannen: toestel op mijn naam zetten, terug naar magazijn, defect melden ══ -->
+<div class="screen" id="s-gereedschap">
+  <div class="topbar">
+    <button class="btn-back" onclick="gsStopScan();go('s-home')" aria-label="Terug">←</button>
+    <div class="topbar-title">Gereedschap</div>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span>
+  </div>
+  <div class="scroll-area">
+    <div class="form-pad">
+      <div style="font-size:13px;color:#666;margin-bottom:12px;line-height:1.5">Scan de QR-code op het toestel. Zo weet het kantoor welk toestel bij jou is.</div>
+      <button type="button" onclick="gsStartScan()" id="gs-scan-knop" style="width:100%;padding:14px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8"/></svg> QR-code scannen</button>
+      <div id="gs-camera" style="display:none;margin-top:10px;position:relative;border-radius:12px;overflow:hidden;background:#000">
+        <video id="gs-video" playsinline muted style="width:100%;display:block;max-height:60vh;object-fit:cover"></video>
+        <div style="position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none"></div>
+        <button type="button" onclick="gsStopScan()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px">Stop</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input type="text" class="form-input" id="gs-t-invoer" placeholder="Of typ T-nummer, bv. T100149" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')gsZoek(this.value)">
+        <button type="button" onclick="gsZoek(document.getElementById('gs-t-invoer').value)" style="padding:0 16px;border-radius:10px;border:2px solid #3547C8;background:#fff;color:#3547C8;font-weight:700;font-size:15px;cursor:pointer">Zoek</button>
+      </div>
+      <div id="gs-melding" style="margin-top:10px"></div>
+      <div id="gs-kaart" style="margin-top:10px"></div>
+
+      <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:baseline">
+        <div style="font-weight:700;font-size:13px;color:#555;text-transform:uppercase;letter-spacing:.04em">Mijn gereedschap</div>
+        <span id="gs-mijn-aantal" style="font-size:12px;color:#888"></span>
+      </div>
+      <div id="gs-mijn" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
 <!-- ══ LEVERING — foto's van leveringbon per werf ══════════════════ -->
 <div class="screen" id="s-levering">
   <div class="topbar">
@@ -4142,7 +4178,7 @@ function initSupabase() {
 const TOESTEL_ID_SLEUTEL = 'wk_toestel_id';
 const TOESTEL_STAAT_SLEUTEL = 'wk_toestel_staat';
 const TOESTEL_RPC = {
-  submit_levering: 'p', submit_uren: 'p', submit_registratie: 'p', submit_retour: 'p', submit_herstelling: 'p', submit_bestelling: 'p', app_bestelling_status: 'p', app_mijn_bestellingen: 'p',
+  submit_levering: 'p', submit_uren: 'p', submit_registratie: 'p', submit_retour: 'p', submit_herstelling: 'p', submit_bestelling: 'p', app_gereedschap: 'p', app_bestelling_status: 'p', app_mijn_bestellingen: 'p',
   submit_regiebon: 'p_bon', update_aanrijding: 'p', submit_aanrijding: 'p', submit_swb: 'p', submit_werfoplevering: 'p',
   submit_onkostennota: 'p', submit_lmra: 'p',
   // Afgeschermde lees-RPC's (vervangen de vroegere directe cockpit-tabel-reads):
@@ -5901,6 +5937,7 @@ function goDesktop(id) {
                's-retour':'snav-retour',
                's-bestelling':'snav-bestelling',
                's-herstelling':'snav-herstelling',
+               's-gereedschap':'snav-gereedschap',
                's-startwerf':'snav-startwerf',
                's-startwerk-kies':'snav-startwerk-kies',
                's-werfoplevering-kies':'snav-werfoplevering-kies'};
@@ -5943,6 +5980,9 @@ function go(id) {
     alert('Het aanrijdingsformulier is momenteel niet beschikbaar in de app. Gebruik het papieren Europees aanrijdingsformulier.');
     return;
   }
+  // Geopend via de QR-code op een toestel (?t=T-nummer): meteen naar Gereedschap
+  if (id === 's-home' && gsUrlT() && huidigeGebruiker()) id = 's-gereedschap';
+  if (id !== 's-gereedschap') gsStopScan();
   if (!magNaarScherm(id)) id = 's-login';
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -5966,6 +6006,7 @@ function go(id) {
   if (id === 's-retour') initRetour();
   if (id === 's-bestelling') initBestelling();
   if (id === 's-herstelling') initHerstelling();
+  if (id === 's-gereedschap') initGereedschap();
   if (id === 's-startwerf') initStartwerf();
   if (id === 's-registratie' || id === 's-regiebon' || id === 's-aanrijding' || id === 's-swb-invullen' || id === 's-lmra' || id === 's-levering') { primeGpsSilently(); updateCopyPrevButtons(); }
   if (id === 's-registratie') regEnterScherm();
@@ -9738,6 +9779,236 @@ async function bestStatusLaden(timestamps) {
     el.textContent = tekst;
     el.style.color = kleur;
   });
+}
+
+// ═══════════════════════════════════════════════════════════
+// GEREEDSCHAP — elk toestel heeft een QR-label (link naar deze app met ?t=T-nummer). De ploegbaas scant het (camera in de
+// app, of de gewone camera-app die de link opent) en kan het toestel op zijn naam zetten, terugzetten naar het magazijn of
+// defect melden (gaat naar Tools herstel, met het T-nummer erin). Alles via de afgeschermde functie app_gereedschap in
+// WerfKompas Beheer; de server gebruikt de naam die aan dit toestel gekoppeld is, niet een naam die de app meestuurt.
+// ═══════════════════════════════════════════════════════════
+let gsHuidig = null;     // het laatst gezochte toestel
+let gsStream = null;     // camerastroom tijdens het scannen
+let gsScanTimer = null;
+
+// T-nummer uit een gescande QR (link ...?t=T100149) of uit getypte tekst
+function gsTNummer(tekst) {
+  let t = String(tekst || '').trim();
+  const m = t.match(/[?&]t=([^&#\s]+)/i);
+  if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } }
+  t = t.toUpperCase().replace(/\s+/g, '');
+  return /^[A-Z0-9][A-Z0-9-]{1,19}$/.test(t) ? t : '';
+}
+function gsUrlT() { try { return gsTNummer(new URLSearchParams(location.search).get('t') || ''); } catch (e) { return ''; } }
+
+async function gsRpc(p) {
+  const client = initSbCockpit();
+  if (!client) throw new Error('Geen verbinding met WerfKompas Beheer');
+  const mij = huidigeGebruiker();
+  const { data, error } = await client.rpc('app_gereedschap', { p: { ...p, ploegbaas: mij ? mij.naam : '' } });
+  if (error) throw error;
+  return data;
+}
+
+function initGereedschap() {
+  document.getElementById('gs-melding').innerHTML = '';
+  document.getElementById('gs-kaart').innerHTML = '';
+  document.getElementById('gs-t-invoer').value = '';
+  gsHuidig = null;
+  const t = gsUrlT();
+  if (t) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* niet erg */ } gsZoek(t); }
+  gsLaadMijn();
+}
+
+function gsMelding(html, soort) {
+  const kleur = { fout: ['#FCEBEB', '#A32D2D'], ok: ['#EAF3DE', '#3B6D11'], info: ['#F1F3FF', '#3547C8'] }[soort || 'info'];
+  document.getElementById('gs-melding').innerHTML = html ? `<div style="background:${kleur[0]};color:${kleur[1]};border-radius:8px;padding:10px 12px;font-weight:600;font-size:14px">${html}</div>` : '';
+}
+
+function gsKeuringInfo(x) {
+  if (x.status === 'Afgekeurd') return ['⛔ Afgekeurd: niet gebruiken', '#A32D2D', '#FCEBEB'];
+  if (x.status === 'Uit dienst') return ['Uit dienst', '#666', '#f1f1f1'];
+  if (x.status === 'Defect') return ['🔧 Gemeld als defect', '#A32D2D', '#FCEBEB'];
+  if (x.keuring_interval === 'Geen') return ['Geen keuring nodig', '#666', '#f1f1f1'];
+  if (!x.volgende_keuring) return ['Keuringsdatum onbekend', '#666', '#f1f1f1'];
+  const dagen = Math.round((new Date(x.volgende_keuring + 'T00:00:00Z') - new Date(docVandaag() + 'T00:00:00Z')) / 86400000);
+  const datum = x.volgende_keuring.split('-').reverse().join('/');
+  if (dagen < 0) return ['⚠️ Keuring verlopen sinds ' + datum + ': niet gebruiken', '#A32D2D', '#FCEBEB'];
+  if (dagen <= 30) return ['Keuring binnenkort: ' + datum, '#B5590A', '#FFF3E0'];
+  return ['✅ Gekeurd tot ' + datum, '#3B6D11', '#EAF3DE'];
+}
+
+function gsIsVanMij(x) {
+  const mij = huidigeGebruiker();
+  return !!(mij && x.ploegbaas && x.ploegbaas.toLowerCase() === String(mij.naam || '').toLowerCase());
+}
+
+async function gsZoek(tekst) {
+  const t = gsTNummer(tekst);
+  if (!t) return gsMelding('Geen geldig toestelnummer. Scan de QR-code of typ het T-nummer.', 'fout');
+  gsMelding('⏳ Zoeken naar ' + escapeHtml(t) + '…');
+  document.getElementById('gs-kaart').innerHTML = '';
+  try {
+    gsHuidig = await gsRpc({ actie: 'zoek', t_nummer: t });
+    gsMelding('');
+    gsRenderKaart();
+  } catch (e) {
+    gsHuidig = null;
+    gsMelding('❌ ' + escapeHtml(gsFoutTekst(e)), 'fout');
+  }
+}
+
+function gsFoutTekst(e) {
+  const m = (e && e.message) || 'Er ging iets mis';
+  if (/Failed to fetch|NetworkError|Geen verbinding/i.test(m)) return 'Geen verbinding. Probeer opnieuw zodra je internet hebt.';
+  return m.replace(/^TOEGANG_\w+:\s*/, '');
+}
+
+function gsRenderKaart() {
+  const x = gsHuidig;
+  const el = document.getElementById('gs-kaart');
+  if (!x) { el.innerHTML = ''; return; }
+  const [kLabel, kKleur, kBg] = gsKeuringInfo(x);
+  const vanMij = gsIsVanMij(x);
+  const bruikbaar = x.status !== 'Afgekeurd' && x.status !== 'Uit dienst';
+  const sub = [x.merk, x.model].filter(Boolean).join(' ');
+  const knop = (tekst, actie, primair) => `<button type="button" onclick="${actie}" style="width:100%;padding:13px;margin-top:8px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;border:2px solid #3547C8;background:${primair ? '#3547C8' : '#fff'};color:${primair ? '#fff' : '#3547C8'}">${tekst}</button>`;
+  el.innerHTML = `<div style="background:#fff;border:1px solid #e3e6ef;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+      <div style="font-size:12px;color:#888;font-weight:700;letter-spacing:.04em">${escapeHtml(x.t_nummer)}</div>
+      <div style="font-size:18px;font-weight:800;margin-top:2px;word-break:break-word">${escapeHtml(x.type)}</div>
+      ${sub ? `<div style="font-size:14px;color:#555;margin-top:2px">${escapeHtml(sub)}</div>` : ''}
+      ${x.serienummer ? `<div style="font-size:12px;color:#888;margin-top:2px">Serienummer ${escapeHtml(x.serienummer)}</div>` : ''}
+      <div style="margin-top:10px;background:${kBg};color:${kKleur};border-radius:8px;padding:8px 10px;font-size:13.5px;font-weight:700">${escapeHtml(kLabel)}</div>
+      <div style="margin-top:8px;font-size:14px">${vanMij ? '👷 <b>Staat op jouw naam</b>' : x.ploegbaas ? '👷 Bij <b>' + escapeHtml(x.ploegbaas) + '</b>' : '🏠 In het magazijn'}${x.project ? '<br><span style="color:#666;font-size:13px">Werf: ' + escapeHtml(x.project) + '</span>' : ''}</div>
+      ${bruikbaar && !vanMij ? `<div class="form-group" style="margin:12px 0 0"><label class="form-label" for="gs-werf">Naar welke werf? <span style="font-weight:400;color:#999">(optioneel)</span></label><select class="form-select" id="gs-werf">${gsWerfOpties()}</select></div>` : ''}
+      ${bruikbaar && !vanMij ? knop('✋ Ik neem dit toestel mee', 'gsActie(\'neem\')', true) : ''}
+      ${vanMij ? knop('🏠 Terug naar het magazijn', 'gsActie(\'magazijn\')', false) : ''}
+      ${bruikbaar ? knop('🔧 Defect melden', 'gsDefectMelden()', false) : ''}
+    </div>`;
+}
+
+// Dezelfde werflijst als bij de dagregistratie (zoals Tools herstel)
+function gsWerfOpties() {
+  const bron = document.getElementById('r-project-select');
+  const opties = bron ? Array.from(bron.options).filter(o => o.value).map(o => ({ waarde: o.value, tekst: o.textContent })) : [];
+  return '<option value="">Geen werf / niet van toepassing</option>' + opties.map(o => `<option value="${escapeHtml(o.waarde)}">${escapeHtml(o.tekst)}</option>`).join('');
+}
+
+async function gsActie(actie) {
+  const x = gsHuidig;
+  if (!x) return;
+  const werfEl = document.getElementById('gs-werf');
+  gsMelding('⏳ Even geduld…');
+  try {
+    gsHuidig = await gsRpc({ actie, t_nummer: x.t_nummer, project: werfEl ? werfEl.value : '' });
+    gsMelding(actie === 'neem' ? '✅ ' + escapeHtml(x.type) + ' staat nu op jouw naam.' : '✅ ' + escapeHtml(x.type) + ' staat terug in het magazijn.', 'ok');
+    gsRenderKaart();
+    gsLaadMijn();
+  } catch (e) {
+    gsMelding('❌ ' + escapeHtml(gsFoutTekst(e)), 'fout');
+  }
+}
+
+function gsDefectMelden() {
+  const x = gsHuidig;
+  if (!x) return;
+  go('s-herstelling');
+  document.getElementById('hs-toestel').value = [x.t_nummer, x.type, x.merk, x.model].filter(Boolean).join(' · ');
+  hsEigenaar = 'Eigen';
+  hsRenderEigenaar();
+  document.getElementById('hs-omschrijving').focus();
+}
+
+async function gsLaadMijn() {
+  const el = document.getElementById('gs-mijn');
+  const aantal = document.getElementById('gs-mijn-aantal');
+  if (!huidigeGebruiker()) { el.innerHTML = ''; aantal.textContent = ''; return; }
+  el.innerHTML = '<div style="color:#888;font-size:13px">Laden…</div>';
+  try {
+    const lijst = await gsRpc({ actie: 'mijn' }) || [];
+    aantal.textContent = lijst.length ? lijst.length + ' toestel' + (lijst.length === 1 ? '' : 'len') : '';
+    el.innerHTML = lijst.length ? lijst.map(x => {
+      const [kLabel, kKleur] = gsKeuringInfo(x);
+      return `<div onclick="gsToon('${escapeHtml(x.t_nummer)}')" style="cursor:pointer;background:#f7f8fc;border-radius:10px;padding:10px 12px;margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(x.type)}</b><span style="color:#888;font-size:12px;white-space:nowrap">${escapeHtml(x.t_nummer)}</span></div>
+        <div style="font-size:12px;color:${kKleur};margin-top:2px;font-weight:600">${escapeHtml(kLabel)}</div>
+      </div>`;
+    }).join('') : '<div style="color:#888;font-size:13px">Er staat nog geen gereedschap op jouw naam.</div>';
+  } catch (e) {
+    el.innerHTML = '<div style="color:#A32D2D;font-size:13px">' + escapeHtml(gsFoutTekst(e)) + '</div>';
+  }
+}
+
+function gsToon(t) { gsZoek(t); document.querySelector('#s-gereedschap .scroll-area').scrollTop = 0; document.documentElement.scrollTop = 0; }
+
+// ── Scannen: BarcodeDetector waar de browser het kent (Android/Chrome), anders jsQR (iPhone), pas geladen bij het eerste gebruik
+let gsDetector = null;
+function gsLaadJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  return new Promise((ok, nok) => { const s = document.createElement('script'); s.src = 'jsQR.js'; s.onload = ok; s.onerror = () => nok(new Error('Scanner kon niet geladen worden')); document.head.appendChild(s); });
+}
+
+async function gsStartScan() {
+  if (gsStream) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return gsMelding('Deze browser kan de camera niet gebruiken. Typ het T-nummer in.', 'fout');
+  gsMelding('');
+  try {
+    if ('BarcodeDetector' in window) {
+      try { if ((await BarcodeDetector.getSupportedFormats()).includes('qr_code')) gsDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { gsDetector = null; }
+    }
+    if (!gsDetector) await gsLaadJsQR();
+    gsStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+  } catch (e) {
+    gsStream = null;
+    return gsMelding(e && e.name === 'NotAllowedError' ? 'Geen toegang tot de camera. Sta de camera toe in de instellingen, of typ het T-nummer in.' : '❌ ' + escapeHtml(gsFoutTekst(e)), 'fout');
+  }
+  const video = document.getElementById('gs-video');
+  video.srcObject = gsStream;
+  document.getElementById('gs-camera').style.display = 'block';
+  document.getElementById('gs-scan-knop').style.display = 'none';
+  try { await video.play(); } catch (e) { /* sommige browsers starten pas na een tik */ }
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const kijk = async () => {
+    if (!gsStream) return;
+    let waarde = '';
+    try {
+      if (video.readyState >= 2 && video.videoWidth) {
+        if (gsDetector) {
+          const r = await gsDetector.detect(video);
+          if (r.length) waarde = r[0].rawValue;
+        } else {
+          const schaal = Math.min(1, 640 / video.videoWidth);
+          canvas.width = Math.round(video.videoWidth * schaal); canvas.height = Math.round(video.videoHeight * schaal);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+          if (r) waarde = r.data;
+        }
+      }
+    } catch (e) { /* volgende beeld opnieuw proberen */ }
+    if (waarde) {
+      gsStopScan();
+      try { navigator.vibrate && navigator.vibrate(80); } catch (e) { /* niet erg */ }
+      const t = gsTNummer(waarde);
+      if (t) gsZoek(t); else gsMelding('Deze QR-code is geen gereedschapslabel.', 'fout');
+      return;
+    }
+    gsScanTimer = setTimeout(kijk, 200);
+  };
+  kijk();
+}
+
+function gsStopScan() {
+  clearTimeout(gsScanTimer);
+  if (gsStream) gsStream.getTracks().forEach(tr => tr.stop());
+  gsStream = null;
+  const v = document.getElementById('gs-video');
+  if (v) v.srcObject = null;
+  const cam = document.getElementById('gs-camera');
+  if (cam) cam.style.display = 'none';
+  const knop = document.getElementById('gs-scan-knop');
+  if (knop) knop.style.display = 'flex';
 }
 
 // ═══════════════════════════════════════════════════════════
