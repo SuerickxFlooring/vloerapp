@@ -9801,6 +9801,30 @@ function gsTNummer(tekst) {
 }
 function gsUrlT() { try { return gsTNummer(new URLSearchParams(location.search).get('t') || ''); } catch (e) { return ''; } }
 
+// Label gescand met de gewone camera van de gsm: de link opent dan in de internetbrowser i.p.v. in de geïnstalleerde app.
+// Daar is niemand aangemeld (aparte opslag) en is het toestel niet goedgekeurd, dus uitleggen hoe het wel moet.
+function gsBrowserUitleg() {
+  const t = gsUrlT();
+  const alsApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (!t || alsApp || huidigeGebruiker()) return;
+  const el = document.createElement('div');
+  el.id = 'gs-browser-uitleg';
+  el.style.cssText = 'position:fixed;inset:0;z-index:100001;background:#f5f6fa;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  el.innerHTML = `<div style="background:#fff;border-radius:16px;padding:20px 18px;max-width:420px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.08);font-size:15px;line-height:1.5;color:#222">
+      <div style="font-size:13px;color:#888;font-weight:700;letter-spacing:.04em">GEREEDSCHAP ${escapeHtml(t)}</div>
+      <div style="font-size:19px;font-weight:800;margin:4px 0 10px">Scan dit label in de app</div>
+      <div style="color:#555;margin-bottom:12px">Je scande de code met de camera van je gsm. Daardoor opent ze in de internetbrowser, en daar ben je niet aangemeld.</div>
+      <ol style="margin:0 0 16px;padding-left:22px">
+        <li>Open de <b>WerfKompas Assistent</b> (het icoon op je startscherm).</li>
+        <li>Tik op <b>Gereedschap</b>.</li>
+        <li>Tik op <b>QR-code scannen</b> en richt op het label.</li>
+      </ol>
+      <button type="button" onclick="document.getElementById('gs-browser-uitleg').remove()" style="width:100%;padding:12px;border-radius:10px;border:2px solid #3547C8;background:#fff;color:#3547C8;font-weight:700;font-size:15px;cursor:pointer">Toch in de browser verdergaan</button>
+    </div>`;
+  document.body.appendChild(el);
+}
+window.addEventListener('load', gsBrowserUitleg);
+
 async function gsRpc(p) {
   const client = initSbCockpit();
   if (!client) throw new Error('Geen verbinding met WerfKompas Beheer');
