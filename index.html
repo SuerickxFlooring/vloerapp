@@ -10149,8 +10149,10 @@ function gsRenderKaart() {
       <div style="margin-top:10px;background:${kBg};color:${kKleur};border-radius:8px;padding:8px 10px;font-size:13.5px;font-weight:700">${escapeHtml(kLabel)}</div>
       <div style="margin-top:8px;font-size:14px">${vanMij ? '👷 <b>Staat op jouw naam</b>' : x.ploegbaas ? '👷 Bij <b>' + escapeHtml(x.ploegbaas) + '</b>' : '🏠 In het magazijn'}${x.project ? '<br><span style="color:#666;font-size:13px">Werf: ' + escapeHtml(x.project) + '</span>' : ''}</div>
       ${bruikbaar && !vanMij ? `<div class="form-group" style="margin:12px 0 0"><label class="form-label" for="gs-werf">Naar welke werf? <span style="font-weight:400;color:#999">(optioneel)</span></label><select class="form-select" id="gs-werf">${gsWerfOpties()}</select></div>` : ''}
-      ${bruikbaar && !vanMij ? knop('✋ Ik neem dit toestel mee', 'gsActie(\'neem\')', true) : ''}
-      ${x.ploegbaas ? knop('🏠 Terug in het magazijn gezet', 'gsActie(\'magazijn\')', false) : ''}
+      ${bruikbaar && !vanMij && !x.ploegbaas ? knop('✋ Meenemen uit het magazijn', 'gsActie(\'neem\')', true) : ''}
+      ${bruikbaar && !vanMij && x.ploegbaas ? knop('🤝 Overnemen van ' + escapeHtml(x.ploegbaas), 'gsOvernemen()', true) : ''}
+      ${vanMij ? knop('🏠 Terugzetten in het magazijn', 'gsActie(\'magazijn\')', true) : ''}
+      ${x.ploegbaas && !vanMij ? knop('🏠 Staat terug in het magazijn', 'gsActie(\'magazijn\')', false) : ''}
       ${bruikbaar ? knop('🔧 Defect melden', 'gsDefectMelden()', false) : ''}
     </div>`;
 }
@@ -10162,19 +10164,37 @@ function gsWerfOpties() {
   return '<option value="">Geen werf / niet van toepassing</option>' + opties.map(o => `<option value="${escapeHtml(o.waarde)}">${escapeHtml(o.tekst)}</option>`).join('');
 }
 
-async function gsActie(actie) {
+// Een toestel van een collega overnemen: bewust bevestigen (de server weigert het anders)
+function gsOvernemen() {
+  const x = gsHuidig;
+  if (!x || !x.ploegbaas) return;
+  if (!confirm(`${x.type} (${x.t_nummer}) staat op naam van ${x.ploegbaas}.\n\nNeem je het van ${x.ploegbaas} over? Het komt dan op jouw naam.`)) return;
+  gsActie('neem', true);
+}
+
+async function gsActie(actie, overnemen) {
   const x = gsHuidig;
   if (!x) return;
   const werfEl = document.getElementById('gs-werf');
   gsMelding('⏳ Even geduld…');
   try {
-    gsHuidig = await gsRpc({ actie, t_nummer: x.t_nummer, project: werfEl ? werfEl.value : '' });
-    gsMelding(actie === 'neem' ? '✅ ' + escapeHtml(x.type) + ' staat nu op jouw naam.' : '✅ ' + escapeHtml(x.type) + ' staat terug in het magazijn.', 'ok');
+    gsHuidig = await gsRpc({ actie, t_nummer: x.t_nummer, project: werfEl ? werfEl.value : '', overnemen: !!overnemen });
+    const wat = escapeHtml(x.type) + ' (' + escapeHtml(x.t_nummer) + ')';
+    gsMelding((actie !== 'neem' ? '✅ ' + wat + ' staat terug in het magazijn.' : overnemen ? '✅ ' + wat + ' overgenomen van ' + escapeHtml(x.ploegbaas) + '. Het staat nu op jouw naam.' : '✅ ' + wat + ' staat nu op jouw naam.')
+      + `<button type="button" onclick="gsVolgende()" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:2px solid #3B6D11;background:#fff;color:#3B6D11;font-weight:700;font-size:15px;cursor:pointer">📷 Volgende toestel scannen</button>`, 'ok');
     gsRenderKaart();
     gsLaadMijn();
   } catch (e) {
     gsMelding('❌ ' + escapeHtml(gsFoutTekst(e)), 'fout');
   }
+}
+
+// Meerdere toestellen na elkaar meenemen of terugzetten
+function gsVolgende() {
+  gsHuidig = null;
+  document.getElementById('gs-kaart').innerHTML = '';
+  gsMelding('');
+  gsStartScan('gs');
 }
 
 function gsDefectMelden() {
@@ -10536,6 +10556,9 @@ async function hsOpslaan() {
   } else {
     if (!toestel) return toonFout('Vul in welke tool het is.');
     if (!hsEigenaar) return toonFout('Kies van wie de tool is: Decovan, Hilti of eigen toestel.');
+    // eigen toestellen hebben een label met het T-nummer: scannen, zodat kantoor en magazijn weten welk toestel het is
+    if (hsEigenaar === 'Eigen' && !/(^|[^A-Z0-9])T\d{5,7}($|[^A-Z0-9])/i.test(toestel)
+        && !confirm('Je hebt het label van het toestel niet gescand.\n\nScan liefst de barcode (knop "Label van het toestel scannen"), zodat het kantoor en het magazijn weten welk toestel het is.\n\nToch versturen zonder T-nummer?')) return;
   }
   if (!omschrijving) return toonFout(voertuig ? 'Omschrijf wat er aan het voertuig scheelt.' : 'Omschrijf wat er mee aan de hand is.');
   if (hsUploadsBezig > 0) return toonFout('De foto\'s worden nog geüpload. Probeer zo meteen opnieuw.');
