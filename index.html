@@ -848,6 +848,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 
       <div class="menu-section-lbl">Op de werf</div>
       <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:70%" onclick="go('s-bestelling')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/></svg></div><div class="lbl">Bestelling doorgeven</div><div class="sub">Materiaal bestellen voor de werf</div></button>
+      <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:40%" onclick="go('s-mijnbest')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg></div><div class="lbl">Mijn bestellingen</div><div class="sub">Volg wat er voor jou besteld is</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/regiebon.jpg);--fx:55%" onclick="go('s-regiebon')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="lbl">Regiebon</div><div class="sub">Materiaal & uren</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:10%" onclick="go('s-levering')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><div class="lbl">Levering</div><div class="sub">Foto's van bestelling</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/berekening.jpg);--fx:8%" onclick="go('s-documenten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="lbl">Projectinformatie</div><div class="sub">TRA & offertes</div></button>
@@ -1093,9 +1094,32 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div id="best-status" style="margin-top:10px"></div>
 
       <div id="best-lijst-wrap" style="margin-top:20px;display:none">
-        <div style="font-weight:700;font-size:13px;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Mijn bestellingen — laatste 14 dagen</div>
+        <div style="font-weight:700;font-size:13px;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Net doorgegeven</div>
         <div id="best-lijst"></div>
       </div>
+      <button type="button" onclick="go('s-mijnbest')" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;border:2px solid #3547C8;background:#fff;color:#3547C8;font-weight:700;font-size:15px;cursor:pointer">Al mijn bestellingen opvolgen →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MIJN BESTELLINGEN ═══════════════════════════════════ -->
+<!-- Alles wat voor de aangemelde ploegbaas besteld is (door hemzelf of door kantoor), op elk toestel hetzelfde:
+     de lijst komt uit WerfKompas Beheer per persoon (app_mijn_bestellingen_v2), niet uit het geheugen van dit toestel. -->
+<div class="screen" id="s-mijnbest">
+  <div class="topbar">
+    <button class="btn-back" onclick="go('s-home')" aria-label="Terug">←</button>
+    <div class="topbar-title">Mijn bestellingen</div>
+    <span class="topbar-icon"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg></span>
+  </div>
+  <div class="scroll-area">
+    <div class="form-pad">
+      <div id="mb-wie" style="font-size:13px;color:#666;margin-bottom:10px;line-height:1.5"></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <button type="button" class="chip active" id="mb-f-lopend" onclick="mbFilter('lopend')">Lopend</button>
+        <button type="button" class="chip" id="mb-f-alles" onclick="mbFilter('alles')">Alles</button>
+        <button type="button" class="chip" onclick="mbLaad()" aria-label="Vernieuwen" style="margin-left:auto">↻ Vernieuwen</button>
+      </div>
+      <div id="mb-lijst"><div style="color:#888;font-size:14px">⏳ Laden…</div></div>
     </div>
   </div>
 </div>
@@ -6013,6 +6037,7 @@ function go(id) {
   if (id === 's-bestelling') initBestelling();
   if (id === 's-herstelling') initHerstelling();
   if (id === 's-gereedschap') initGereedschap();
+  if (id === 's-mijnbest') mbLaad();
   if (id === 's-startwerf') initStartwerf();
   if (id === 's-registratie' || id === 's-regiebon' || id === 's-aanrijding' || id === 's-swb-invullen' || id === 's-lmra' || id === 's-levering') { primeGpsSilently(); updateCopyPrevButtons(); }
   if (id === 's-registratie') regEnterScherm();
@@ -9785,6 +9810,103 @@ async function bestStatusLaden(timestamps) {
     el.textContent = tekst;
     el.style.color = kleur;
   });
+}
+
+// ═══════════════════════════════════════════════════════════
+// MIJN BESTELLINGEN — per persoon. Alles wat voor de aangemelde ploegbaas besteld werd, ook wat kantoor voor hem
+// ingaf, op elk toestel hetzelfde. Openstaande bestellingen blijven staan tot ze geleverd zijn (niet enkel 14 dagen).
+// ═══════════════════════════════════════════════════════════
+let mbRijen = [], mbFilterNu = 'lopend', mbFout = '';
+const MB_OPEN = ['Nog te verwerken', 'Besteld bij leverancier', 'Bevestigd door leverancier', 'Op stock — nog af te roepen'];
+
+// Status in gewone woorden + kleur. Elke regel van een bestelling heeft zijn eigen status.
+function mbStatus(r) {
+  const s = r.status || '';
+  if (s === 'Nog te verwerken') return ['🕓 Nog niet behandeld door kantoor', '#8a6d1a', '#FFF8E6'];
+  if (s === 'Besteld bij leverancier') return ['🛒 Besteld bij de leverancier', '#3547C8', '#F1F3FF'];
+  if (s === 'Bevestigd door leverancier') return ['📅 Bevestigd door de leverancier', '#3547C8', '#F1F3FF'];
+  if (s === 'Op stock — nog af te roepen') return r.stock_bevestigd ? ['📦 Op stock — klaar om af te roepen', '#3B6D11', '#EAF3DE'] : ['📦 Op stock — magazijn moet nog bevestigen', '#b45309', '#FFF3E0'];
+  if (s === 'Staat klaar') return ['✅ Staat klaar in het magazijn', '#3B6D11', '#EAF3DE'];
+  if (s === 'Geleverd in magazijn') return ['✅ Geleverd in het magazijn', '#3B6D11', '#EAF3DE'];
+  if (s === 'Op werf' || s === 'Geleverd op werf') return ['🚚 Geleverd op de werf', '#3B6D11', '#EAF3DE'];
+  if (s === 'Afgesloten') return ['✔️ Afgesloten', '#666', '#f1f1f1'];
+  return [s || 'Onbekend', '#666', '#f1f1f1'];
+}
+const mbIsOpen = r => MB_OPEN.includes(r.status);
+const mbDatum = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '';
+
+async function mbLaad() {
+  const mij = huidigeGebruiker();
+  const wie = document.getElementById('mb-wie');
+  const lijst = document.getElementById('mb-lijst');
+  if (!mij) {
+    wie.textContent = '';
+    lijst.innerHTML = '<div style="color:#666;font-size:14px;line-height:1.5">Enkel voor ploegbazen. Kantoor volgt alle bestellingen op in WerfKompas Beheer.</div>';
+    return;
+  }
+  wie.innerHTML = `Bestellingen voor <b>${escapeHtml(mij.weergave || mij.naam)}</b>: wat je zelf doorgaf én wat kantoor voor jou bestelde. Lopende bestellingen blijven staan tot ze geleverd zijn.`;
+  if (!mbRijen.length) lijst.innerHTML = '<div style="color:#888;font-size:14px">⏳ Laden…</div>';
+  const client = initSbCockpit();
+  mbFout = '';
+  try {
+    if (!client) throw new Error('Geen verbinding met kantoor');
+    const { data, error } = await client.rpc('app_mijn_bestellingen_v2', { p: { ploegbaas: mij.naam } });
+    if (error) throw error;
+    mbRijen = data || [];
+  } catch (e) {
+    const m = (e && e.message) || '';
+    mbFout = /Failed to fetch|NetworkError|verbinding/i.test(m) ? 'Geen verbinding: dit is de laatst opgehaalde lijst.' : m.replace(/^TOEGANG_\w+:\s*/, '');
+  }
+  mbRender();
+}
+
+function mbFilter(f) {
+  mbFilterNu = f;
+  document.getElementById('mb-f-lopend').classList.toggle('active', f === 'lopend');
+  document.getElementById('mb-f-alles').classList.toggle('active', f === 'alles');
+  mbRender();
+}
+
+// Eén kaart per doorgegeven bestelling (zelfde client_timestamp); wat kantoor zelf ingaf heeft dat niet en
+// wordt per werf en besteldatum samengezet.
+function mbGroepen(rijen) {
+  const map = new Map();
+  for (const r of rijen) {
+    const k = r.client_timestamp || `k|${r.datum}|${r.projectnummer}|${r.besteld_via || ''}`;
+    if (!map.has(k)) map.set(k, { werf: r.werfnaam || r.projectnummer || 'Onbekende werf', datum: r.datum, kantoor: r.besteld_via !== 'App (ploegbaas)', regels: [], ts: String(r.created_at || '') });
+    map.get(k).regels.push(r);
+  }
+  return [...map.values()].sort((a, b) => b.ts.localeCompare(a.ts));
+}
+
+function mbRender() {
+  const lijst = document.getElementById('mb-lijst');
+  // Nog niet verstuurd vanaf dit toestel (geen verbinding): toch tonen, zodat niets "verdwijnt".
+  const mij = huidigeGebruiker();
+  const mijnNaam = mij ? (mij.weergave || mij.naam) : '';
+  const wacht = bestLaad().filter(b => !b._synced && (!mijnNaam || b.teamleader === mijnNaam));
+  const zichtbaar = mbFilterNu === 'lopend' ? mbRijen.filter(mbIsOpen) : mbRijen;
+  const groepen = mbGroepen(zichtbaar);
+  const nOpen = mbGroepen(mbRijen.filter(mbIsOpen)).length;
+  const kop = `<div style="font-size:13px;color:#555;margin-bottom:10px">${nOpen} lopende bestelling${nOpen === 1 ? '' : 'en'}${mbFout ? ` · <span style="color:#A32D2D">${escapeHtml(mbFout)}</span>` : ''}</div>`;
+  const wachtHtml = wacht.map(b => `<div style="background:#FFF8E6;border-radius:12px;padding:12px;margin-bottom:10px;font-size:14px">
+      <div style="font-weight:700">${escapeHtml(b.werfnaam || b.project || '')}</div>
+      <div style="color:#8a6d1a;font-size:13px;margin-top:2px">${navigator.onLine ? '🔄 Wordt verstuurd…' : '📴 Nog niet verstuurd — wacht op verbinding'}</div>
+      <div style="color:#555;margin-top:4px">${b.items.map(i => escapeHtml((i.aantal ? i.aantal + ' ' + (i.eenheid || '') + ' ' : '') + i.product)).join(', ')}</div>
+    </div>`).join('');
+  const kaarten = groepen.map(g => `<div style="background:#fff;border:1px solid #e4e6f0;border-radius:12px;padding:12px;margin-bottom:10px">
+      <div style="font-weight:700;font-size:15px;color:#13205c;overflow-wrap:anywhere">${escapeHtml(g.werf)}</div>
+      <div style="font-size:12px;color:#888;margin-top:2px">Besteld op ${escapeHtml(mbDatum(g.datum))}${g.kantoor ? ' · <span style="color:#3547C8;font-weight:600">door kantoor voor jou besteld</span>' : ''}</div>
+      ${g.regels.map(r => { const [t, kl, bg] = mbStatus(r); return `<div style="border-top:1px solid #f0f0f5;margin-top:8px;padding-top:8px">
+        <div style="font-size:14px;color:#222;overflow-wrap:anywhere"><b>${escapeHtml(r.product || '—')}</b>${r.aantal ? ` <span style="color:#666">· ${escapeHtml(r.aantal)} ${escapeHtml(r.eenheid || '')}</span>` : ''}</div>
+        <div style="display:inline-block;margin-top:5px;background:${bg};color:${kl};border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:600">${escapeHtml(t)}</div>
+        ${r.leverdatum ? `<div style="font-size:12.5px;color:#555;margin-top:4px">Levering: <b>${escapeHtml(mbDatum(r.leverdatum))}</b>${r.leverancier ? ' · ' + escapeHtml(r.leverancier) : ''}</div>` : (r.leverancier ? `<div style="font-size:12.5px;color:#555;margin-top:4px">Leverancier: ${escapeHtml(r.leverancier)}</div>` : '')}
+        ${r.hoeveelheid_klaar ? `<div style="font-size:12.5px;color:#92600C;margin-top:3px">📦 ${escapeHtml(r.hoeveelheid_klaar)}</div>` : ''}
+      </div>`; }).join('')}
+    </div>`).join('');
+  const leeg = !wacht.length && !groepen.length
+    ? `<div style="color:#666;font-size:14px;line-height:1.5">${mbFilterNu === 'lopend' ? 'Geen lopende bestellingen. Tik op <b>Alles</b> voor wat al geleverd is.' : 'Geen bestellingen gevonden.'}</div>` : '';
+  lijst.innerHTML = kop + wachtHtml + kaarten + leeg;
 }
 
 // ═══════════════════════════════════════════════════════════
