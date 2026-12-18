@@ -10228,9 +10228,61 @@ function gsScanMelding(tekst, soort) {
   else gsMelding(tekst, soort);
 }
 
+// ── Terugval: geen barcode na 2 seconden, dan het gedrukte T-nummer lezen met tekstherkenning (Tesseract, van onze eigen
+// site, pas geladen als het nodig is). OCR verwart soms cijfers, dus een gelezen nummer telt pas als het twee keer gezien is
+// én in het gereedschapsregister staat.
+let gsOcr = null, gsOcrBezig = false, gsOcrGezien = {}, gsScanStart = 0;
+async function gsLaadOcr() {
+  if (gsOcr) return gsOcr;
+  if (!window.Tesseract) await new Promise((ok, nok) => { const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = ok; s.onerror = () => nok(new Error('Tekstherkenning kon niet geladen worden')); document.head.appendChild(s); });
+  const basis = new URL('ocr/', location.href).href;
+  const w = await Tesseract.createWorker('eng', 1, { workerPath: basis + 'worker.min.js', corePath: basis, langPath: basis.slice(0, -1), gzip: true });
+  await w.setParameters({ tessedit_char_whitelist: 'T0123456789', tessedit_pageseg_mode: '11' });
+  return (gsOcr = w);
+}
+// Kandidaten uit de OCR-tekst: per regel zonder spaties, een reeks van 6-7 cijfers (met of zonder T ervoor) -> T + cijfers
+function gsOcrKandidaten(tekst) {
+  const uit = new Set();
+  String(tekst || '').split('\n').forEach(r => (r.replace(/\s+/g, '').match(/(?<!\d)\d{6,7}(?!\d)/g) || []).forEach(d => uit.add('T' + d)));
+  return [...uit];
+}
+function gsOcrHint(tekst) {
+  const cam = document.getElementById(gsScanDoel + '-camera');
+  let el = cam && cam.querySelector('.gs-ocr-hint');
+  if (!tekst) { if (el) el.remove(); return; }
+  if (!cam) return;
+  if (!el) { el = document.createElement('div'); el.className = 'gs-ocr-hint'; el.style.cssText = 'position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;text-align:center;pointer-events:none'; cam.appendChild(el); }
+  el.textContent = tekst;
+}
+async function gsOcrPoging(video, nr, gevonden) {
+  gsOcrBezig = true;
+  try {
+    if (!gsOcr) gsOcrHint('Geen barcode gevonden: ik probeer het T-nummer te lezen…');
+    const w = await gsLaadOcr();
+    if (!gsStream || !video.videoWidth) return;
+    gsOcrHint('Geen barcode gevonden: ik lees het T-nummer. Houd het label in het kader.');
+    // het kader op het scherm (6%-94% breed, 28%-72% hoog), om beurten 1x en 2x vergroot
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const sx = Math.round(vw * 0.06), sy = Math.round(vh * 0.28), sw = Math.round(vw * 0.88), sh = Math.round(vh * 0.44);
+    const schaal = Math.min(nr % 2 ? 2 : 1, 1600 / sw);
+    const c = document.createElement('canvas'); c.width = Math.round(sw * schaal); c.height = Math.round(sh * schaal);
+    c.getContext('2d').drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const { data } = await w.recognize(c);
+    for (const t of gsOcrKandidaten(data.text)) {
+      gsOcrGezien[t] = (gsOcrGezien[t] || 0) + 1;
+      if (gsOcrGezien[t] < 2 || !gsStream) continue;
+      let x = null;
+      try { x = await gsRpc({ actie: 'zoek', t_nummer: t }); } catch (e) { x = null; } // niet in het register: verder zoeken
+      if (x && gsStream) { gevonden(t); return; }
+    }
+  } catch (e) { /* zonder tekstherkenning blijft de barcodescanner gewoon werken */ }
+  finally { gsOcrBezig = false; }
+}
+
 async function gsStartScan(doel) {
   if (gsStream) return;
   gsScanDoel = doel || 'gs';
+  gsOcrGezien = {}; gsOcrHint('');
   const gsMelding = gsScanMelding;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return gsMelding('Deze browser kan de camera niet gebruiken. Typ het T-nummer in.', 'fout');
   gsMelding('');
@@ -10251,6 +10303,16 @@ async function gsStartScan(doel) {
   try { await video.play(); } catch (e) { /* sommige browsers starten pas na een tik */ }
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  gsScanStart = Date.now();
+  let ocrNr = 0;
+  const gevonden = waarde => {
+    gsStopScan();
+    try { navigator.vibrate && navigator.vibrate(80); } catch (e) { /* niet erg */ }
+    const t = gsTNummer(waarde);
+    if (!t) gsMelding('Deze code is geen gereedschapslabel. Scan de barcode met het T-nummer.', 'fout');
+    else if (gsScanDoel === 'hs') hsVulToestelUitScan(t);
+    else gsZoek(t);
+  };
   const kijk = async () => {
     if (!gsStream) return;
     let waarde = '';
@@ -10268,15 +10330,9 @@ async function gsStartScan(doel) {
         }
       }
     } catch (e) { /* volgende beeld opnieuw proberen */ }
-    if (waarde) {
-      gsStopScan();
-      try { navigator.vibrate && navigator.vibrate(80); } catch (e) { /* niet erg */ }
-      const t = gsTNummer(waarde);
-      if (!t) gsMelding('Deze code is geen gereedschapslabel. Scan de barcode met het T-nummer.', 'fout');
-      else if (gsScanDoel === 'hs') hsVulToestelUitScan(t);
-      else gsZoek(t);
-      return;
-    }
+    if (waarde) return gevonden(waarde);
+    // eerst de barcode; lukt dat 2 seconden niet, dan daarnaast het T-nummer lezen (loopt in een aparte worker)
+    if (!gsOcrBezig && Date.now() - gsScanStart > 2000 && video.readyState >= 2) gsOcrPoging(video, ocrNr++, gevonden);
     gsScanTimer = setTimeout(kijk, 200);
   };
   kijk();
@@ -10284,6 +10340,7 @@ async function gsStartScan(doel) {
 
 function gsStopScan() {
   clearTimeout(gsScanTimer);
+  document.querySelectorAll('.gs-ocr-hint').forEach(el => el.remove());
   if (gsStream) gsStream.getTracks().forEach(tr => tr.stop());
   gsStream = null;
   ['gs', 'hs'].forEach(d => {
