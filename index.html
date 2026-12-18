@@ -6448,6 +6448,7 @@ async function loadRemoteData() {
     updateActiveProject();
     updateTeamleaderDropdown();
     updateProductDropdowns();
+    vulWervenAanUitBeheer();
     renderLoginLijst();
 
     if (appData.products.length === 0) {
@@ -6803,6 +6804,41 @@ function isWerfActief(p) {
   const start = p.start || '0000-01-01';
   const einde = p.einde || '9999-12-31';
   return start <= morgenStr && einde >= gisterenStr;
+}
+
+// De werflijst komt uit de Excel-planning via Power Automate. Zolang er twee Excels zijn (2026 en 2027) overschrijft
+// de laatste flow-run de lijst van de andere — met "Geen werf gepland" als die Excel niets meer heeft. Daarom vullen we
+// aan met de werven uit WerfKompas Beheer, waar beide Excels samenkomen (daar wordt aangevuld, niet vervangen).
+function werfStatusCode(s) { return String(s || '').trim().toUpperCase().replace(/[^A-Z]/g, ''); }
+function voegBeheerWervenToe(lijst, beheer) {
+  const uit = lijst.slice();
+  const bevat = (nr, naam) => uit.some(p => {
+    const n = (p.naam || '').toLowerCase();
+    return (nr && n.includes(nr.toLowerCase())) || (naam && naam.length >= 4 && n.includes(naam.toLowerCase()));
+  });
+  for (const w of beheer || []) {
+    const nr = (w.projectnummer || '').trim(), naam = (w.werfnaam || '').trim();
+    if ((!nr && !naam) || bevat(nr, naam)) continue;
+    uit.push({ id: 'beheer_' + w.id, naam: [nr, naam].filter(Boolean).join(' '), klant: '', start: w.startdatum || '', einde: w.einddatum || '',
+      teamleader: '', opp: 0, status: werfStatusCode(w.status), bron: 'beheer' });
+  }
+  // de plaatshouder van een lege Excel weglaten zodra er echte werven zijn
+  const echt = uit.filter(p => !/^geen werf gepland$/i.test((p.naam || '').trim()));
+  return echt.length ? echt : uit;
+}
+async function vulWervenAanUitBeheer() {
+  try {
+    const client = initSbCockpit();
+    if (!client) return;
+    const { data, error } = await client.rpc('app_werven', { p: {} });
+    if (error || !Array.isArray(data)) return;
+    const voor = appData.projects.length;
+    appData.projects = voegBeheerWervenToe(appData.projects, data);
+    if (appData.projects.length === voor && !data.length) return;
+    updateProjectArchief(appData.projects);
+    updateActiveProject();
+    try { const c = JSON.parse(localStorage.getItem('appData_cache') || '{}'); c.projects = appData.projects; localStorage.setItem('appData_cache', JSON.stringify(c)); } catch (e) { /* cache niet kritiek */ }
+  } catch (e) { console.warn('[Werven] Aanvullen uit Beheer mislukt:', e && e.message); }
 }
 
 function updateActiveProject() {
