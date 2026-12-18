@@ -3754,7 +3754,7 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
 </div>
 
-<!-- ══ GEREEDSCHAP — QR scannen: toestel op mijn naam zetten, terug naar magazijn, defect melden ══ -->
+<!-- ══ GEREEDSCHAP — barcode scannen: toestel op mijn naam zetten, terug naar magazijn, defect melden ══ -->
 <div class="screen" id="s-gereedschap">
   <div class="topbar">
     <button class="btn-back" onclick="gsStopScan();go('s-home')" aria-label="Terug">←</button>
@@ -6011,8 +6011,6 @@ function go(id) {
     alert('Het aanrijdingsformulier is momenteel niet beschikbaar in de app. Gebruik het papieren Europees aanrijdingsformulier.');
     return;
   }
-  // Geopend via de QR-code op een toestel (?t=T-nummer): meteen naar Gereedschap
-  if (id === 's-home' && gsUrlT() && (huidigeGebruiker() || beheerIngelogd)) id = 's-gereedschap';
   gsStopScan();
   if (!magNaarScherm(id)) id = 's-login';
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -10058,8 +10056,8 @@ async function mbVraagStuur(id) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// GEREEDSCHAP — elk toestel heeft een QR-label (link naar deze app met ?t=T-nummer). De ploegbaas scant het (camera in de
-// app, of de gewone camera-app die de link opent) en kan het toestel op zijn naam zetten, terugzetten naar het magazijn of
+// GEREEDSCHAP — elk toestel heeft het label van Group Suerickx met een barcode (T-nummer). De ploegbaas scant het met de
+// camera in de app en kan het toestel op zijn naam zetten, terugzetten naar het magazijn of
 // defect melden (gaat naar Tools herstel, met het T-nummer erin). Alles via de afgeschermde functie app_gereedschap in
 // WerfKompas Beheer; de server gebruikt de naam die aan dit toestel gekoppeld is, niet een naam die de app meestuurt.
 // ═══════════════════════════════════════════════════════════
@@ -10067,42 +10065,13 @@ let gsHuidig = null;     // het laatst gezochte toestel
 let gsStream = null;     // camerastroom tijdens het scannen
 let gsScanTimer = null;
 
-// T-nummer uit een gescande barcode (T100149), een QR (link ...?t=T100149) of uit getypte tekst
+// T-nummer uit een gescande barcode (T100149) of uit getypte tekst
 function gsTNummer(tekst) {
-  let t = String(tekst || '').trim();
-  const m = t.match(/[?&]t=([^&#\s]+)/i);
-  if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } }
-  t = t.toUpperCase().replace(/\s+/g, '');
+  const t = String(tekst || '').toUpperCase().replace(/\s+/g, '');
   return /^[A-Z0-9][A-Z0-9-]{1,19}$/.test(t) ? t : '';
 }
 // Naam van wie de app gebruikt: de gekozen ploegbaas, of kantoor dat met e-mail ingelogd is
 function gsMijnNaam() { const mij = huidigeGebruiker(); return mij ? mij.naam : (beheerIngelogd && beheerUser ? naamUitEmail(beheerUser.email) : ''); }
-function gsUrlT() { try { return gsTNummer(new URLSearchParams(location.search).get('t') || ''); } catch (e) { return ''; } }
-
-// Label gescand met de gewone camera van de gsm: de link opent dan in de internetbrowser i.p.v. in de geïnstalleerde app.
-// Daar is niemand aangemeld (aparte opslag) en is het toestel niet goedgekeurd, dus uitleggen hoe het wel moet.
-function gsBrowserUitleg() {
-  const t = gsUrlT();
-  const alsApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (!t || alsApp || huidigeGebruiker() || beheerIngelogd) return;
-  const el = document.createElement('div');
-  el.id = 'gs-browser-uitleg';
-  el.style.cssText = 'position:fixed;inset:0;z-index:100001;background:#f5f6fa;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  el.innerHTML = `<div style="background:#fff;border-radius:16px;padding:20px 18px;max-width:420px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.08);font-size:15px;line-height:1.5;color:#222">
-      <div style="font-size:13px;color:#888;font-weight:700;letter-spacing:.04em">GEREEDSCHAP ${escapeHtml(t)}</div>
-      <div style="font-size:19px;font-weight:800;margin:4px 0 10px">Scan dit label in de app</div>
-      <div style="color:#555;margin-bottom:12px">Je scande de code met de camera van je gsm. Daardoor opent ze in de internetbrowser, en daar ben je niet aangemeld.</div>
-      <ol style="margin:0 0 16px;padding-left:22px">
-        <li>Open de <b>WerfKompas Assistent</b> (het icoon op je startscherm).</li>
-        <li>Tik op <b>Gereedschap</b>.</li>
-        <li>Tik op <b>Barcode scannen</b> en richt op het label.</li>
-      </ol>
-      <button type="button" onclick="document.getElementById('gs-browser-uitleg').remove()" style="width:100%;padding:12px;border-radius:10px;border:2px solid #3547C8;background:#fff;color:#3547C8;font-weight:700;font-size:15px;cursor:pointer">Toch in de browser verdergaan</button>
-    </div>`;
-  document.body.appendChild(el);
-}
-window.addEventListener('load', gsBrowserUitleg);
-
 async function gsRpc(p) {
   const client = initSbCockpit();
   if (!client) throw new Error('Geen verbinding met WerfKompas Beheer');
@@ -10112,13 +10081,10 @@ async function gsRpc(p) {
 }
 
 function initGereedschap() {
-  const uitleg = document.getElementById('gs-browser-uitleg'); if (uitleg) uitleg.remove(); // kantoor-login werd pas na het laden hersteld
   document.getElementById('gs-melding').innerHTML = '';
   document.getElementById('gs-kaart').innerHTML = '';
   document.getElementById('gs-t-invoer').value = '';
   gsHuidig = null;
-  const t = gsUrlT();
-  if (t) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* niet erg */ } gsZoek(t); }
   gsLaadMijn();
 }
 
@@ -10243,11 +10209,11 @@ async function gsLaadMijn() {
 
 function gsToon(t) { gsZoek(t); document.querySelector('#s-gereedschap .scroll-area').scrollTop = 0; document.documentElement.scrollTop = 0; }
 
-// ── Scannen: de labels van Group Suerickx hebben een barcode (Code 128) met het T-nummer als tekst; QR-labels werken ook.
+// ── Scannen: de labels van Group Suerickx hebben een barcode (Code 128) met het T-nummer als tekst.
 // BarcodeDetector waar de browser het kent (Android/Chrome), anders zxing-wasm (iPhone), pas geladen bij het eerste gebruik
 let gsDetector = null, gsWasm = false;
-const GS_FORMATEN = ['code_128', 'code_39', 'code_93', 'codabar', 'itf', 'ean_13', 'qr_code'];
-const GS_WASM_OPTIES = { formats: ['Code128', 'Code39', 'Code93', 'Codabar', 'ITF', 'EAN13', 'QRCode'], tryHarder: true, maxNumberOfSymbols: 1 };
+const GS_FORMATEN = ['code_128', 'code_39', 'code_93', 'codabar', 'itf', 'ean_13'];
+const GS_WASM_OPTIES = { formats: ['Code128', 'Code39', 'Code93', 'Codabar', 'ITF', 'EAN13'], tryHarder: true, maxNumberOfSymbols: 1 };
 async function gsLaadLezer() {
   if (gsWasm) return;
   if (!window.ZXingWASM) await new Promise((ok, nok) => { const s = document.createElement('script'); s.src = 'zxing-reader.js'; s.onload = ok; s.onerror = () => nok(new Error('Scanner kon niet geladen worden')); document.head.appendChild(s); });
