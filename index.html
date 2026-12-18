@@ -848,7 +848,7 @@ textarea.form-input{min-height:80px;resize:vertical}
 
       <div class="menu-section-lbl">Op de werf</div>
       <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:70%" onclick="go('s-bestelling')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10l2-8H7"/></svg></div><div class="lbl">Bestelling doorgeven</div><div class="sub">Materiaal bestellen voor de werf</div></button>
-      <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:40%" onclick="go('s-mijnbest')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg></div><div class="lbl">Mijn bestellingen</div><div class="sub">Volg wat er voor jou besteld is</div></button>
+      <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:40%;position:relative" onclick="go('s-mijnbest')"><span id="mb-badge" style="display:none;position:absolute;top:8px;right:8px;background:#E24B4A;color:#fff;border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;z-index:2"></span><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg></div><div class="lbl">Mijn bestellingen</div><div class="sub">Volg wat er voor jou besteld is</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/regiebon.jpg);--fx:55%" onclick="go('s-regiebon')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="lbl">Regiebon</div><div class="sub">Materiaal & uren</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/bestelling.jpg);--fx:10%" onclick="go('s-levering')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></div><div class="lbl">Levering</div><div class="sub">Foto's van bestelling</div></button>
       <button class="menu-btn foto" style="--foto:url(tegels/berekening.jpg);--fx:8%" onclick="go('s-documenten')"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="lbl">Projectinformatie</div><div class="sub">TRA & offertes</div></button>
@@ -1119,6 +1119,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <button type="button" class="chip" id="mb-f-alles" onclick="mbFilter('alles')">Alles</button>
         <button type="button" class="chip" onclick="mbLaad()" aria-label="Vernieuwen" style="margin-left:auto">↻ Vernieuwen</button>
       </div>
+      <select id="mb-werf" class="form-select" onchange="mbRender()" style="margin-bottom:12px;display:none"></select>
       <div id="mb-lijst"><div style="color:#888;font-size:14px">⏳ Laden…</div></div>
     </div>
   </div>
@@ -6042,7 +6043,7 @@ function go(id) {
   if (id === 's-registratie' || id === 's-regiebon' || id === 's-aanrijding' || id === 's-swb-invullen' || id === 's-lmra' || id === 's-levering') { primeGpsSilently(); updateCopyPrevButtons(); }
   if (id === 's-registratie') regEnterScherm();
   if (id === 's-login') renderLoginLijst();
-  if (id === 's-home') { updateHomeHeaderVoorGebruiker(); laadMijnDashboard(); startwerfTerugActief = false; }
+  if (id === 's-home') { updateHomeHeaderVoorGebruiker(); laadMijnDashboard(); startwerfTerugActief = false; mbTellerBijwerken(); }
   // Gepauzeerd toestel of gepauzeerde ploegbaas: alleen de veiligheidsformulieren blijven vrij
   if (toegangGeweigerd()) {
     if (toegangStaat.veiligheid_ok && VEILIGHEIDS_SCHERMEN.includes(id)) verbergToegangScherm(); else toonToegangScherm();
@@ -9815,9 +9816,12 @@ async function bestStatusLaden(timestamps) {
 // ═══════════════════════════════════════════════════════════
 // MIJN BESTELLINGEN — per persoon. Alles wat voor de aangemelde ploegbaas besteld werd, ook wat kantoor voor hem
 // ingaf, op elk toestel hetzelfde. Openstaande bestellingen blijven staan tot ze geleverd zijn (niet enkel 14 dagen).
+// De ploegbaas bevestigt zelf de ontvangst, ziet wat te laat is en wat er veranderde, en kan kantoor een vraag stellen.
 // ═══════════════════════════════════════════════════════════
-let mbRijen = [], mbFilterNu = 'lopend', mbFout = '';
+let mbRijen = [], mbFilterNu = 'lopend', mbFout = '', mbGeladenOp = 0;
 const MB_OPEN = ['Nog te verwerken', 'Besteld bij leverancier', 'Bevestigd door leverancier', 'Op stock — nog af te roepen'];
+const MB_KLAAR = ['Op werf', 'Geleverd op werf', 'Afgesloten'];
+const MB_GEZIEN = 'mb_gezien';
 
 // Status in gewone woorden + kleur. Elke regel van een bestelling heeft zijn eigen status.
 function mbStatus(r) {
@@ -9834,6 +9838,44 @@ function mbStatus(r) {
 }
 const mbIsOpen = r => MB_OPEN.includes(r.status);
 const mbDatum = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '';
+const mbVandaag = () => docVandaag();
+const mbMorgen = () => { const d = new Date(mbVandaag() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+// Te laat: leverdatum voorbij en nog niet geleverd of klaargezet.
+const mbTeLaat = r => mbIsOpen(r) && r.leverdatum && String(r.leverdatum).slice(0, 10) < mbVandaag();
+// Ontvangst bevestigen kan zodra kantoor de bestelling behandelde, tot ze geleverd is.
+const mbKanOntvangen = r => r.status !== 'Nog te verwerken' && !MB_KLAAR.includes(r.status);
+
+function mbGezienLaad() { try { return JSON.parse(localStorage.getItem(MB_GEZIEN) || 'null'); } catch (e) { return null; } }
+function mbGezienBewaar(rijen) { try { const m = {}; rijen.forEach(r => { m[r.id] = r.updated_at || r.created_at || ''; }); localStorage.setItem(MB_GEZIEN, JSON.stringify(m)); } catch (e) { } }
+// Gewijzigd sinds de ploegbaas het scherm laatst bekeek (de allereerste keer: niets, anders staat alles op "nieuw").
+function mbIsNieuw(r, gezien) {
+  if (!gezien) return false;
+  const vorig = gezien[r.id];
+  return vorig === undefined ? true : String(r.updated_at || '') > String(vorig);
+}
+
+async function mbHaal() {
+  const mij = huidigeGebruiker();
+  if (!mij) return null;
+  const client = initSbCockpit();
+  if (!client) throw new Error('Geen verbinding met kantoor');
+  const { data, error } = await client.rpc('app_mijn_bestellingen_v2', { p: { ploegbaas: mij.naam } });
+  if (error) throw error;
+  return data || [];
+}
+
+// Teller op de tegel: hoeveel bestellingen veranderden sinds het laatste bezoek, plus wat te laat is.
+async function mbTellerBijwerken() {
+  const badge = document.getElementById('mb-badge');
+  if (!badge || !huidigeGebruiker()) { if (badge) badge.style.display = 'none'; return; }
+  if (Date.now() - mbGeladenOp > 60000) {
+    try { mbRijen = (await mbHaal()) || []; mbGeladenOp = Date.now(); } catch (e) { return; }
+  }
+  const gezien = mbGezienLaad();
+  const n = new Set(mbRijen.filter(r => mbIsNieuw(r, gezien) || mbTeLaat(r)).map(r => r.id)).size;
+  badge.textContent = n > 99 ? '99+' : String(n);
+  badge.style.display = n ? '' : 'none';
+}
 
 async function mbLaad() {
   const mij = huidigeGebruiker();
@@ -9844,21 +9886,20 @@ async function mbLaad() {
     lijst.innerHTML = '<div style="color:#666;font-size:14px;line-height:1.5">Enkel voor ploegbazen. Kantoor volgt alle bestellingen op in WerfKompas Beheer.</div>';
     return;
   }
-  wie.innerHTML = `Bestellingen voor <b>${escapeHtml(mij.weergave || mij.naam)}</b>: wat je zelf doorgaf én wat kantoor voor jou bestelde. Lopende bestellingen blijven staan tot ze geleverd zijn.`;
+  wie.innerHTML = `Bestellingen voor <b>${escapeHtml(mij.weergave || mij.naam)}</b>: wat je zelf doorgaf én wat kantoor voor jou bestelde. Tik op <b>Ontvangen</b> zodra iets op de werf is.`;
   if (!mbRijen.length) lijst.innerHTML = '<div style="color:#888;font-size:14px">⏳ Laden…</div>';
-  const client = initSbCockpit();
   mbFout = '';
-  try {
-    if (!client) throw new Error('Geen verbinding met kantoor');
-    const { data, error } = await client.rpc('app_mijn_bestellingen_v2', { p: { ploegbaas: mij.naam } });
-    if (error) throw error;
-    mbRijen = data || [];
-  } catch (e) {
+  try { mbRijen = (await mbHaal()) || []; mbGeladenOp = Date.now(); }
+  catch (e) {
     const m = (e && e.message) || '';
-    mbFout = /Failed to fetch|NetworkError|verbinding/i.test(m) ? 'Geen verbinding: dit is de laatst opgehaalde lijst.' : m.replace(/^TOEGANG_\w+:\s*/, '');
+    mbFout = /Failed to fetch|NetworkError|verbinding/i.test(m) ? 'Geen verbinding: dit is de laatst opgehaalde lijst.' : m.replace(/^[A-Z_]+:\s*/, '');
   }
+  // Eerst tonen wat er veranderde, daarna als gezien bewaren (volgende keer is het niet meer "nieuw").
+  mbGezienNu = mbGezienLaad();
   mbRender();
+  if (!mbFout) { mbGezienBewaar(mbRijen); mbTellerBijwerken(); } // teller telt nu enkel nog wat te laat is
 }
+let mbGezienNu = null;
 
 function mbFilter(f) {
   mbFilterNu = f;
@@ -9868,45 +9909,151 @@ function mbFilter(f) {
 }
 
 // Eén kaart per doorgegeven bestelling (zelfde client_timestamp); wat kantoor zelf ingaf heeft dat niet en
-// wordt per werf en besteldatum samengezet.
+// wordt per werf en besteldatum samengezet. Kaarten met iets te laat komen bovenaan.
 function mbGroepen(rijen) {
   const map = new Map();
   for (const r of rijen) {
     const k = r.client_timestamp || `k|${r.datum}|${r.projectnummer}|${r.besteld_via || ''}`;
-    if (!map.has(k)) map.set(k, { werf: r.werfnaam || r.projectnummer || 'Onbekende werf', datum: r.datum, kantoor: r.besteld_via !== 'App (ploegbaas)', regels: [], ts: String(r.created_at || '') });
-    map.get(k).regels.push(r);
+    if (!map.has(k)) map.set(k, { werf: r.werfnaam || r.projectnummer || 'Onbekende werf', datum: r.datum, kantoor: r.besteld_via !== 'App (ploegbaas)', auto: false, regels: [], ts: String(r.created_at || '') });
+    const g = map.get(k);
+    g.regels.push(r);
+    if (r.ploegbaas_auto) g.auto = true;
   }
-  return [...map.values()].sort((a, b) => b.ts.localeCompare(a.ts));
+  return [...map.values()].sort((a, b) => (b.regels.some(mbTeLaat) - a.regels.some(mbTeLaat)) || b.ts.localeCompare(a.ts));
+}
+
+function mbWerfOpties() {
+  const sel = document.getElementById('mb-werf');
+  const werven = [...new Set(mbRijen.map(r => r.werfnaam || r.projectnummer || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nl'));
+  const huidig = sel.value;
+  sel.innerHTML = '<option value="">Alle werven</option>' + werven.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+  sel.value = werven.includes(huidig) ? huidig : '';
+  sel.style.display = werven.length > 1 ? '' : 'none';
+}
+
+function mbLeverRegel(r) {
+  const ld = r.leverdatum ? String(r.leverdatum).slice(0, 10) : '';
+  const lev = r.leverancier ? ' · ' + escapeHtml(r.leverancier) : '';
+  if (mbTeLaat(r)) return `<div style="margin-top:5px;background:#FCEBEB;color:#A32D2D;border-radius:6px;padding:4px 8px;font-size:12.5px;font-weight:700">⚠️ Leverdatum ${escapeHtml(mbDatum(ld))} voorbij — nog niet geleverd${lev}</div>`;
+  if (ld && mbIsOpen(r) && ld === mbVandaag()) return `<div style="margin-top:5px;background:#FFF3E0;color:#b45309;border-radius:6px;padding:4px 8px;font-size:12.5px;font-weight:700">🚚 Levering vandaag${lev}</div>`;
+  if (ld && mbIsOpen(r) && ld === mbMorgen()) return `<div style="margin-top:5px;background:#FFF3E0;color:#b45309;border-radius:6px;padding:4px 8px;font-size:12.5px;font-weight:700">🚚 Levering morgen${lev}</div>`;
+  if (ld) return `<div style="font-size:12.5px;color:#555;margin-top:4px">Levering: <b>${escapeHtml(mbDatum(ld))}</b>${lev}</div>`;
+  return r.leverancier ? `<div style="font-size:12.5px;color:#555;margin-top:4px">Leverancier: ${escapeHtml(r.leverancier)}</div>` : '';
+}
+
+function mbRegelHtml(r) {
+  const [t, kl, bg] = mbStatus(r);
+  const mij = huidigeGebruiker();
+  const nieuw = mbIsNieuw(r, mbGezienNu);
+  const ontv = r.ontvangen_op
+    ? `<div style="font-size:12.5px;color:#3B6D11;margin-top:4px">✅ Ontvangen op ${escapeHtml(mbDatum(r.ontvangen_op))}${r.ontvangen_door ? ' door ' + escapeHtml(r.ontvangen_door) : ''}${(Date.now() - new Date(r.ontvangen_op).getTime() < 2 * 3600e3) ? ` · <a href="#" onclick="event.preventDefault();mbOntvangen(${r.id},true)" style="color:#3547C8">ongedaan maken</a>` : ''}</div>` : '';
+  const knoppen = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      ${mbKanOntvangen(r) ? `<button type="button" onclick="mbOntvangen(${r.id})" style="flex:1;min-width:130px;min-height:44px;border-radius:10px;border:none;background:#3B6D11;color:#fff;font-weight:700;font-size:14px;cursor:pointer">✓ Ontvangen</button>` : ''}
+      <button type="button" onclick="mbVraagOpen(${r.id})" style="flex:1;min-width:130px;min-height:44px;border-radius:10px;border:2px solid #3547C8;background:#fff;color:#3547C8;font-weight:700;font-size:14px;cursor:pointer">💬 Vraag aan kantoor</button>
+    </div>`;
+  return `<div style="border-top:1px solid #f0f0f5;margin-top:8px;padding-top:8px">
+      ${nieuw ? '<div style="display:inline-block;background:#E24B4A;color:#fff;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-bottom:4px">🔔 Gewijzigd</div>' : ''}
+      <div style="font-size:14px;color:#222;overflow-wrap:anywhere"><b>${escapeHtml(r.product || '—')}</b>${r.aantal ? ` <span style="color:#666">· ${escapeHtml(r.aantal)} ${escapeHtml(r.eenheid || '')}</span>` : ''}</div>
+      <div style="display:inline-block;margin-top:5px;background:${bg};color:${kl};border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:600">${escapeHtml(t)}</div>
+      ${mbLeverRegel(r)}
+      ${r.hoeveelheid_klaar ? `<div style="font-size:12.5px;color:#92600C;margin-top:3px">📦 ${escapeHtml(r.hoeveelheid_klaar)}</div>` : ''}
+      ${ontv}
+      ${r.open_vragen ? `<div style="font-size:12.5px;color:#3547C8;margin-top:3px">💬 ${r.open_vragen} vraag${r.open_vragen === 1 ? '' : 'en'} bij kantoor, nog niet beantwoord</div>` : ''}
+      ${mij ? knoppen : ''}
+    </div>`;
 }
 
 function mbRender() {
   const lijst = document.getElementById('mb-lijst');
+  if (!lijst) return;
+  mbWerfOpties();
+  const werf = document.getElementById('mb-werf').value;
   // Nog niet verstuurd vanaf dit toestel (geen verbinding): toch tonen, zodat niets "verdwijnt".
   const mij = huidigeGebruiker();
   const mijnNaam = mij ? (mij.weergave || mij.naam) : '';
   const wacht = bestLaad().filter(b => !b._synced && (!mijnNaam || b.teamleader === mijnNaam));
-  const zichtbaar = mbFilterNu === 'lopend' ? mbRijen.filter(mbIsOpen) : mbRijen;
+  let zichtbaar = mbFilterNu === 'lopend' ? mbRijen.filter(r => mbIsOpen(r) || (r.status === 'Staat klaar' && !r.ontvangen_op && String(r.datum || '') >= new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10))) : mbRijen;
+  if (werf) zichtbaar = zichtbaar.filter(r => (r.werfnaam || r.projectnummer) === werf);
   const groepen = mbGroepen(zichtbaar);
   const nOpen = mbGroepen(mbRijen.filter(mbIsOpen)).length;
-  const kop = `<div style="font-size:13px;color:#555;margin-bottom:10px">${nOpen} lopende bestelling${nOpen === 1 ? '' : 'en'}${mbFout ? ` · <span style="color:#A32D2D">${escapeHtml(mbFout)}</span>` : ''}</div>`;
+  const nLaat = new Set(mbRijen.filter(mbTeLaat).map(r => r.id)).size;
+  const kop = `<div style="font-size:13px;color:#555;margin-bottom:10px">${nOpen} lopende bestelling${nOpen === 1 ? '' : 'en'}${nLaat ? ` · <b style="color:#A32D2D">${nLaat} te laat</b>` : ''}${mbFout ? ` · <span style="color:#A32D2D">${escapeHtml(mbFout)}</span>` : ''}</div>`;
   const wachtHtml = wacht.map(b => `<div style="background:#FFF8E6;border-radius:12px;padding:12px;margin-bottom:10px;font-size:14px">
       <div style="font-weight:700">${escapeHtml(b.werfnaam || b.project || '')}</div>
       <div style="color:#8a6d1a;font-size:13px;margin-top:2px">${navigator.onLine ? '🔄 Wordt verstuurd…' : '📴 Nog niet verstuurd — wacht op verbinding'}</div>
       <div style="color:#555;margin-top:4px">${b.items.map(i => escapeHtml((i.aantal ? i.aantal + ' ' + (i.eenheid || '') + ' ' : '') + i.product)).join(', ')}</div>
     </div>`).join('');
-  const kaarten = groepen.map(g => `<div style="background:#fff;border:1px solid #e4e6f0;border-radius:12px;padding:12px;margin-bottom:10px">
+  const kaarten = groepen.map(g => `<div style="background:#fff;border:1px solid ${g.regels.some(mbTeLaat) ? '#f0c4c4' : '#e4e6f0'};border-radius:12px;padding:12px;margin-bottom:10px">
       <div style="font-weight:700;font-size:15px;color:#13205c;overflow-wrap:anywhere">${escapeHtml(g.werf)}</div>
       <div style="font-size:12px;color:#888;margin-top:2px">Besteld op ${escapeHtml(mbDatum(g.datum))}${g.kantoor ? ' · <span style="color:#3547C8;font-weight:600">door kantoor voor jou besteld</span>' : ''}</div>
-      ${g.regels.map(r => { const [t, kl, bg] = mbStatus(r); return `<div style="border-top:1px solid #f0f0f5;margin-top:8px;padding-top:8px">
-        <div style="font-size:14px;color:#222;overflow-wrap:anywhere"><b>${escapeHtml(r.product || '—')}</b>${r.aantal ? ` <span style="color:#666">· ${escapeHtml(r.aantal)} ${escapeHtml(r.eenheid || '')}</span>` : ''}</div>
-        <div style="display:inline-block;margin-top:5px;background:${bg};color:${kl};border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:600">${escapeHtml(t)}</div>
-        ${r.leverdatum ? `<div style="font-size:12.5px;color:#555;margin-top:4px">Levering: <b>${escapeHtml(mbDatum(r.leverdatum))}</b>${r.leverancier ? ' · ' + escapeHtml(r.leverancier) : ''}</div>` : (r.leverancier ? `<div style="font-size:12.5px;color:#555;margin-top:4px">Leverancier: ${escapeHtml(r.leverancier)}</div>` : '')}
-        ${r.hoeveelheid_klaar ? `<div style="font-size:12.5px;color:#92600C;margin-top:3px">📦 ${escapeHtml(r.hoeveelheid_klaar)}</div>` : ''}
-      </div>`; }).join('')}
+      ${g.auto ? '<div style="margin-top:6px;background:#F1F3FF;color:#3547C8;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600">🤖 Automatisch aan jou toegewezen via de planning. Klopt dat niet? Laat het kantoor weten.</div>' : ''}
+      ${g.regels.map(mbRegelHtml).join('')}
     </div>`).join('');
   const leeg = !wacht.length && !groepen.length
     ? `<div style="color:#666;font-size:14px;line-height:1.5">${mbFilterNu === 'lopend' ? 'Geen lopende bestellingen. Tik op <b>Alles</b> voor wat al geleverd is.' : 'Geen bestellingen gevonden.'}</div>` : '';
   lijst.innerHTML = kop + wachtHtml + kaarten + leeg;
+}
+
+function mbFoutTekst(e) {
+  const m = (e && e.message) || 'Er ging iets mis';
+  if (/Failed to fetch|NetworkError|verbinding/i.test(m)) return 'Geen verbinding. Probeer opnieuw zodra je internet hebt.';
+  return m.replace(/^[A-Z_]+:\s*/, '');
+}
+
+async function mbOntvangen(id, ongedaan) {
+  const r = mbRijen.find(x => x.id === id);
+  if (!r) return;
+  const vraag = ongedaan ? `Ontvangst van "${r.product}" ongedaan maken?` : `Bevestig je dat "${r.product}" op de werf ontvangen is?`;
+  if (!confirm(vraag)) return;
+  try {
+    const client = initSbCockpit();
+    if (!client) throw new Error('Geen verbinding met kantoor');
+    const { error } = await client.rpc('app_bestelling_ontvangen', { p: { ploegbaas: huidigeGebruiker().naam, id, ongedaan: !!ongedaan } });
+    if (error) throw error;
+    await mbLaad();
+  } catch (e) { alert('❌ ' + mbFoutTekst(e)); }
+}
+
+const MB_VRAGEN = ['Waar blijft dit?', 'Verkeerd of beschadigd geleverd', 'Hoeveelheid klopt niet', 'Leverdatum aanpassen', 'Andere vraag'];
+function mbVraagOpen(id) {
+  const r = mbRijen.find(x => x.id === id);
+  if (!r) return;
+  const el = document.createElement('div');
+  el.id = 'mb-vraag';
+  el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
+  el.onclick = e => { if (e.target === el) el.remove(); };
+  el.innerHTML = `<div style="background:#fff;border-radius:16px 16px 0 0;padding:18px 16px 22px;width:100%;max-width:520px;max-height:85vh;overflow:auto">
+      <div style="font-size:17px;font-weight:800;color:#13205c">Vraag aan kantoor</div>
+      <div style="font-size:13px;color:#666;margin:2px 0 12px;overflow-wrap:anywhere">${escapeHtml(r.product || '')} · ${escapeHtml(r.werfnaam || r.projectnummer || '')}</div>
+      <div style="display:flex;flex-direction:column;gap:8px">${MB_VRAGEN.map((v, i) => `<label style="display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid #e4e6f0;border-radius:10px;padding:0 12px;font-size:15px;cursor:pointer"><input type="radio" name="mb-vraag-soort" value="${i}" ${i === 0 ? 'checked' : ''} style="width:20px;height:20px">${escapeHtml(v)}</label>`).join('')}</div>
+      <textarea id="mb-vraag-tekst" class="form-input" rows="3" maxlength="500" placeholder="Extra uitleg (niet verplicht)" style="margin-top:10px;width:100%"></textarea>
+      <div id="mb-vraag-fout" style="color:#A32D2D;font-size:13px;font-weight:600;margin-top:6px"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" onclick="document.getElementById('mb-vraag').remove()" style="flex:1;min-height:46px;border-radius:10px;border:2px solid #ccc;background:#fff;font-weight:700;font-size:15px">Annuleren</button>
+        <button type="button" id="mb-vraag-stuur" onclick="mbVraagStuur(${id})" style="flex:1;min-height:46px;border-radius:10px;border:none;background:#3547C8;color:#fff;font-weight:700;font-size:15px">Versturen</button>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+}
+async function mbVraagStuur(id) {
+  const knop = document.getElementById('mb-vraag-stuur');
+  const keuze = document.querySelector('input[name="mb-vraag-soort"]:checked');
+  const soort = MB_VRAGEN[keuze ? Number(keuze.value) : 0];
+  const tekst = document.getElementById('mb-vraag-tekst').value.trim();
+  if (soort === 'Andere vraag' && !tekst) { document.getElementById('mb-vraag-fout').textContent = 'Schrijf kort wat je wil vragen.'; return; }
+  knop.disabled = true; knop.textContent = '⏳ Versturen…';
+  try {
+    const client = initSbCockpit();
+    if (!client) throw new Error('Geen verbinding met kantoor');
+    const { error } = await client.rpc('app_bestelling_vraag', { p: { ploegbaas: huidigeGebruiker().naam, id, soort, tekst } });
+    if (error) throw error;
+    document.getElementById('mb-vraag').remove();
+    alert('✅ Je vraag is bij kantoor.');
+    mbLaad();
+  } catch (e) {
+    document.getElementById('mb-vraag-fout').textContent = '❌ ' + mbFoutTekst(e);
+    knop.disabled = false; knop.textContent = 'Versturen';
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
