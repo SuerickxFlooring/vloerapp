@@ -3706,7 +3706,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <button type="button" onclick="gsStartScan('hs')" id="hs-scan-knop" style="width:100%;margin-top:8px;padding:11px;background:#fff;color:#3547C8;border:2px solid #3547C8;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8"/></svg> Label van het toestel scannen</button>
         <div id="hs-camera" style="display:none;margin-top:8px;position:relative;border-radius:12px;overflow:hidden;background:#000">
           <video id="hs-video" playsinline muted style="width:100%;display:block;max-height:50vh;object-fit:cover"></video>
-          <div style="position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none"></div>
+          <div style="position:absolute;inset:28% 6%;border:3px solid rgba(255,255,255,.85);border-radius:10px;pointer-events:none"></div>
           <button type="button" onclick="gsStopScan()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px">Stop</button>
         </div>
       </div>
@@ -3763,11 +3763,11 @@ textarea.form-input{min-height:80px;resize:vertical}
   </div>
   <div class="scroll-area">
     <div class="form-pad">
-      <div style="font-size:13px;color:#666;margin-bottom:12px;line-height:1.5">Scan de QR-code op het toestel. Zo weet het kantoor welk toestel bij jou is.</div>
-      <button type="button" onclick="gsStartScan('gs')" id="gs-scan-knop" style="width:100%;padding:14px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8"/></svg> QR-code scannen</button>
+      <div style="font-size:13px;color:#666;margin-bottom:12px;line-height:1.5">Scan de barcode op het label van het toestel (T-nummer). Zo weet het kantoor welk toestel bij jou is.</div>
+      <button type="button" onclick="gsStartScan('gs')" id="gs-scan-knop" style="width:100%;padding:14px;background:#3547C8;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8"/></svg> Barcode scannen</button>
       <div id="gs-camera" style="display:none;margin-top:10px;position:relative;border-radius:12px;overflow:hidden;background:#000">
         <video id="gs-video" playsinline muted style="width:100%;display:block;max-height:60vh;object-fit:cover"></video>
-        <div style="position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none"></div>
+        <div style="position:absolute;inset:28% 6%;border:3px solid rgba(255,255,255,.85);border-radius:10px;pointer-events:none"></div>
         <button type="button" onclick="gsStopScan()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px">Stop</button>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -9956,6 +9956,7 @@ function mbRegelHtml(r) {
       <div style="font-size:14px;color:#222;overflow-wrap:anywhere"><b>${escapeHtml(r.product || '—')}</b>${r.aantal ? ` <span style="color:#666">· ${escapeHtml(r.aantal)} ${escapeHtml(r.eenheid || '')}</span>` : ''}</div>
       <div style="display:inline-block;margin-top:5px;background:${bg};color:${kl};border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:600">${escapeHtml(t)}</div>
       ${mbLeverRegel(r)}
+      ${r.status === 'Staat klaar' && r.magazijn_plaats ? `<div style="font-size:13px;color:#3B6D11;margin-top:4px;font-weight:600">📍 Ligt klaar in het magazijn: <b>${escapeHtml(r.magazijn_plaats)}</b></div>` : ''}
       ${r.hoeveelheid_klaar ? `<div style="font-size:12.5px;color:#92600C;margin-top:3px">📦 ${escapeHtml(r.hoeveelheid_klaar)}</div>` : ''}
       ${ontv}
       ${r.open_vragen ? `<div style="font-size:12.5px;color:#3547C8;margin-top:3px">💬 ${r.open_vragen} vraag${r.open_vragen === 1 ? '' : 'en'} bij kantoor, nog niet beantwoord</div>` : ''}
@@ -10066,7 +10067,7 @@ let gsHuidig = null;     // het laatst gezochte toestel
 let gsStream = null;     // camerastroom tijdens het scannen
 let gsScanTimer = null;
 
-// T-nummer uit een gescande QR (link ...?t=T100149) of uit getypte tekst
+// T-nummer uit een gescande barcode (T100149), een QR (link ...?t=T100149) of uit getypte tekst
 function gsTNummer(tekst) {
   let t = String(tekst || '').trim();
   const m = t.match(/[?&]t=([^&#\s]+)/i);
@@ -10094,7 +10095,7 @@ function gsBrowserUitleg() {
       <ol style="margin:0 0 16px;padding-left:22px">
         <li>Open de <b>WerfKompas Assistent</b> (het icoon op je startscherm).</li>
         <li>Tik op <b>Gereedschap</b>.</li>
-        <li>Tik op <b>QR-code scannen</b> en richt op het label.</li>
+        <li>Tik op <b>Barcode scannen</b> en richt op het label.</li>
       </ol>
       <button type="button" onclick="document.getElementById('gs-browser-uitleg').remove()" style="width:100%;padding:12px;border-radius:10px;border:2px solid #3547C8;background:#fff;color:#3547C8;font-weight:700;font-size:15px;cursor:pointer">Toch in de browser verdergaan</button>
     </div>`;
@@ -10146,7 +10147,7 @@ function gsIsVanMij(x) {
 
 async function gsZoek(tekst) {
   const t = gsTNummer(tekst);
-  if (!t) return gsMelding('Geen geldig toestelnummer. Scan de QR-code of typ het T-nummer.', 'fout');
+  if (!t) return gsMelding('Geen geldig toestelnummer. Scan de barcode of typ het T-nummer.', 'fout');
   gsMelding('⏳ Zoeken naar ' + escapeHtml(t) + '…');
   document.getElementById('gs-kaart').innerHTML = '';
   try {
@@ -10242,11 +10243,17 @@ async function gsLaadMijn() {
 
 function gsToon(t) { gsZoek(t); document.querySelector('#s-gereedschap .scroll-area').scrollTop = 0; document.documentElement.scrollTop = 0; }
 
-// ── Scannen: BarcodeDetector waar de browser het kent (Android/Chrome), anders jsQR (iPhone), pas geladen bij het eerste gebruik
-let gsDetector = null;
-function gsLaadJsQR() {
-  if (window.jsQR) return Promise.resolve();
-  return new Promise((ok, nok) => { const s = document.createElement('script'); s.src = 'jsQR.js'; s.onload = ok; s.onerror = () => nok(new Error('Scanner kon niet geladen worden')); document.head.appendChild(s); });
+// ── Scannen: de labels van Group Suerickx hebben een barcode (Code 128) met het T-nummer als tekst; QR-labels werken ook.
+// BarcodeDetector waar de browser het kent (Android/Chrome), anders zxing-wasm (iPhone), pas geladen bij het eerste gebruik
+let gsDetector = null, gsWasm = false;
+const GS_FORMATEN = ['code_128', 'code_39', 'code_93', 'codabar', 'itf', 'ean_13', 'qr_code'];
+const GS_WASM_OPTIES = { formats: ['Code128', 'Code39', 'Code93', 'Codabar', 'ITF', 'EAN13', 'QRCode'], tryHarder: true, maxNumberOfSymbols: 1 };
+async function gsLaadLezer() {
+  if (gsWasm) return;
+  if (!window.ZXingWASM) await new Promise((ok, nok) => { const s = document.createElement('script'); s.src = 'zxing-reader.js'; s.onload = ok; s.onerror = () => nok(new Error('Scanner kon niet geladen worden')); document.head.appendChild(s); });
+  // wasm van onze eigen site, niet van het internet (jsDelivr)
+  await ZXingWASM.prepareZXingModule({ overrides: { locateFile: (p, pre) => p.endsWith('.wasm') ? new URL('zxing_reader.wasm', location.href).href : pre + p }, fireImmediately: true });
+  gsWasm = true;
 }
 
 let gsScanDoel = 'gs'; // 'gs' = scherm Gereedschap, 'hs' = Tools herstel (vult het toestel in)
@@ -10263,9 +10270,9 @@ async function gsStartScan(doel) {
   gsMelding('');
   try {
     if ('BarcodeDetector' in window) {
-      try { if ((await BarcodeDetector.getSupportedFormats()).includes('qr_code')) gsDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { gsDetector = null; }
+      try { const f = (await BarcodeDetector.getSupportedFormats()).filter(x => GS_FORMATEN.includes(x)); if (f.includes('code_128')) gsDetector = new BarcodeDetector({ formats: f }); } catch (e) { gsDetector = null; }
     }
-    if (!gsDetector) await gsLaadJsQR();
+    if (!gsDetector) await gsLaadLezer();
     gsStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
   } catch (e) {
     gsStream = null;
@@ -10287,12 +10294,11 @@ async function gsStartScan(doel) {
           const r = await gsDetector.detect(video);
           if (r.length) waarde = r[0].rawValue;
         } else {
-          const schaal = Math.min(1, 640 / video.videoWidth);
+          const schaal = Math.min(1, 1280 / video.videoWidth); // dunne barcodestrepen: niet te klein maken
           canvas.width = Math.round(video.videoWidth * schaal); canvas.height = Math.round(video.videoHeight * schaal);
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
-          if (r) waarde = r.data;
+          const r = await ZXingWASM.readBarcodes(ctx.getImageData(0, 0, canvas.width, canvas.height), GS_WASM_OPTIES);
+          if (r.length) waarde = r[0].text;
         }
       }
     } catch (e) { /* volgende beeld opnieuw proberen */ }
@@ -10300,7 +10306,7 @@ async function gsStartScan(doel) {
       gsStopScan();
       try { navigator.vibrate && navigator.vibrate(80); } catch (e) { /* niet erg */ }
       const t = gsTNummer(waarde);
-      if (!t) gsMelding('Deze QR-code is geen gereedschapslabel.', 'fout');
+      if (!t) gsMelding('Deze code is geen gereedschapslabel. Scan de barcode met het T-nummer.', 'fout');
       else if (gsScanDoel === 'hs') hsVulToestelUitScan(t);
       else gsZoek(t);
       return;
